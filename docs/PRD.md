@@ -1,0 +1,123 @@
+# Product requirements
+
+**APPROVED — Project owner and technical mentor review completed, 2026-12-28.**
+
+This [vision](product-vision.md) and the [approved decisions](decision-log.md) guide the requirements below. Architecture approval remains pending.
+
+## Outcome and audience
+
+A developer who builds and learns across tools wants to share progress without reconstructing the day. A public reader wants a quick, trustworthy account. Success means less author effort, accurate claims and a readable result under the author's control.
+
+**Proposed pilot** — Ask approximately 3–5 developers to prepare comparable updates manually and with DevPulse. Record elapsed time in both conditions, missing context, unsupported claims, edits and rejected claims. Ask five readers to identify what was built and learned without coaching.
+
+| Measurement | Target or observation |
+|---|---|
+| Preparation time | At least 30% median reduction across developers |
+| Reader comprehension | At least 4 of 5 readers identify both what was built and what was learned |
+| Unsupported claims | Zero in approved stories |
+| Privacy | Zero unintended disclosures |
+| AI correction burden | Record edits and rejected claims |
+
+These are hypotheses to test. The pilot has not run and no baseline or results are available. Treat unintended disclosure or invented achievements as release blockers.
+
+## Primary journey
+
+Choose a period, review captured work, add missing context, generate a draft, inspect sources, edit or reject claims, approve the story, preview the public version and explicitly publish. Stopping at approval leaves the story private.
+
+A Progress Story ties the period and owner to selected source records, claims and evidence references, edits, approval state, visual presentation and publication settings. The dashboard, visual report and shared page should agree on the approved content. This is a conceptual model, not a database schema.
+
+## Competition MVP
+
+| ID | Requirement | Acceptance check |
+|---|---|---|
+| R1 | Authorize selected repositories through a read-only GitHub App and ingest commits, pull requests and repository metadata. | A developer selects authorized repositories. A paginated sync completes, a retry creates no duplicate activity and a rate limit or interruption produces a visible recoverable state. |
+| R2 | Present a private engineering timeline. | Selecting a period shows the relevant dated events with repository and source context. An empty range and a failed sync look different. |
+| R3 | Capture manual work notes with minimal input. | A short debugging, research or design note can be included in the period without a linked commit. It remains labeled as self-reported. |
+| R4 | Save a YouTube video, article or documentation page through a Chrome extension. | Only a user action saves the current resource. Capture URL, available title, site and available video/channel metadata, with optional selection and notes. Missing optional metadata does not block saving. No history analysis. |
+| R5 | Organize resources on a learning dashboard. | Classify as learning material, technical reference or project inspiration. Support Saved, In Progress and Studied. Studied is self-reported. A new save defaults to Saved and cannot by itself justify a learning claim. |
+| R6 | Draft a structured Progress Story from author-selected inputs on demand or in batches, only at the author’s request. | Check output shape and every evidence ID against the author's selected records. Reject unknown or unrelated references. Empty inputs produce no invented claims. Provider failure preserves sources and permits retry. |
+| R7 | Give authors control over accuracy and approval. | Inspect supporting records and provenance per claim. Edit or reject a claim and approve the revised draft. Rejected text stays out of reports. Check meaning even when IDs exist. |
+| R8 | Produce a visual progress report. | A reader can distinguish building from learning and see the period and relevant context. Preview reflects author edits. Check the responsive template, timeline, project grouping and provenance indicators. |
+| R9 | Keep stories private by default. Require a separate publication action after approval to activate a shareable link. | Before publication an anonymous visitor cannot read the story. After publication the link shows only the reviewed public content. Unapproved changes and private source details remain hidden. |
+| R10 | Protect data across the journey. | Another account cannot read private records. GitHub authorization credentials and the shared Gemini key stay server-side. User Gemini keys stay local to the browser for storage. Inspect minimized provider payloads and anonymous responses. Verify disconnect stops imports and deletion follows the agreed retention policy. |
+
+### Period selection (R2, R6, R8)
+
+On first use, detect and suggest the browser timezone. Let users configure it. Store timestamps in UTC and use the selected timezone for calendar boundaries, daily and weekly groupings and Progress Story summaries.
+
+| Range | Included period |
+|---|---|
+| Today | Local midnight until now |
+| Yesterday | Previous complete local calendar day |
+| Last 24 Hours | Rolling 24 hours ending now |
+| This Week | Monday at local midnight until now |
+| Last 7 Days | Rolling seven days ending now |
+| Custom Range | User-selected start and end dates, both inclusive |
+
+### Account and repository access (R1, R4, R10)
+
+Use GitHub-only sign-in for the MVP. Signing in to DevPulse does not grant repository access. The Chrome extension authenticates against the same DevPulse account as the web app.
+
+Request only the minimum read-only GitHub App permissions. Never request write access for ingestion. Users explicitly select public repositories and may include private repositories with explicit authorization. They can add or remove selections later.
+
+- **Commits** include SHA, message, author, timestamp, repository and relevant source links.
+- **Pull requests** include title, description, author, status, creation and update timestamps and relevant source links.
+- **Repository metadata** includes name, description, language, visibility and default branch where available.
+
+Private activity may inform private stories. Never automatically publish private repository names, commit messages, source links or other sensitive details.
+
+### Intentional capture (R4–R5)
+
+On explicit save, record the URL, available title, website or domain, identifiable resource type and saved timestamp. Include YouTube video ID, channel and thumbnail where available. Selected text and personal notes are optional. Missing optional metadata must never block a save. Exclude browser-history monitoring and continuous surveillance. Require neither YouTube transcripts nor full-page scraping. Studied reflects the user's report and carries no independent verification.
+
+### Generation and instructions (R6–R7, R10)
+
+Use the Google Gemini API initially with a small replaceable provider abstraction. Only the author can initiate on-demand or batch generation. Never call AI automatically on a GitHub event or resource save. Minimize input to selected records, avoid unnecessary regeneration of unchanged content and limit input, output and usage. Preserve selected sources for retry after provider failure.
+
+Before every request, show the instructions and let the author edit them or add context. Allow regeneration with revised instructions. Prompts cannot override validation, evidence requirements, provenance or output safeguards.
+
+### Claims and provenance (R3, R5–R9)
+
+| Origin | Required treatment |
+|---|---|
+| Platform-captured record | Keep traceable evidence for imported GitHub commits and pull requests. Limit platform attribution to the facts captured. |
+| AI-generated claim | Link each claim to supporting records. Validate that every ID belongs to the author's selected inputs and that the records support the meaning of the claim. Reject unsupported claims even when IDs exist. |
+| User-authored claim or note | Preserve its origin and label it user-reported. The author is responsible for truthfulness. DevPulse must never present it as independently verified. |
+| Materially user-edited AI claim | Label factual changes user-edited. Do not attribute the full changed statement to platform evidence. Retain applicable links after minor editorial changes that preserve meaning. |
+
+Never invent numbers, performance gains, shipped features or completed learning. An open pull request does not establish shipment. A saved resource does not establish study. Approval does not change provenance.
+
+### Presentation and publication (R7–R9)
+
+Use one polished, responsive template with an editable header and overview, **What I built**, **What I learned**, a chronological activity timeline, project grouping and evidence and provenance indicators. Authors can edit, hide and rearrange sections and preview the result before publishing. Readers must be able to distinguish platform records from self-reports. Keep the dashboard, visual report and public page consistent with the approved story while respecting visibility choices. Refine visuals as the core journey matures.
+
+### Disconnect, unpublish and delete (R1, R5–R10)
+
+Explain the consequences and require confirmation before destructive actions.
+
+| Action | Expected effect |
+|---|---|
+| Disconnect GitHub | Immediately stop future synchronization, revoke or remove stored authorization credentials and disable or remove associated webhooks. Keep imported records and private stories. Require a separate explicit action to delete imports. Apply this separation to future integrations too. |
+| Unpublish a story | Immediately disable public access through the link. Keep the private story and require explicit republication. |
+| Delete a learning resource | Remove it from the dashboard and future generation. Keep its content in existing approved stories only if the user chooses retention. |
+| Delete imported GitHub activity | Remove selected records and dependent evidence references. Preserve unrelated notes and stories wherever possible. |
+| Delete an account | Disable public pages, revoke integrations and initiate permanent deletion of personal data. Define backup and log retention before release. Do not promise immediate erasure of every backup without a technical guarantee. |
+
+### Cost and AI access (R6, R10)
+
+**Hard MVP constraint** — Zero recurring infrastructure or API cost to the owner. Use Vercel for live web deployment and free services for the database, background work and other needs. No mandatory paid dependencies or paid API usage. The owner's computer need not stay online. Optimize speed and reliability within free limits. Architecture review must verify quotas, restrictions, performance and potential charges before service selection.
+
+- **Shared Gemini access** — Keep the DevPulse key server-side. Cap shared usage, notify users when exhausted and never silently incur paid charges.
+- **Bring your own key (BYOK)** — Allow one active Gemini key per device. Keep it in the browser with optional “Remember on this device” persistence. Do not store it on DevPulse servers or synchronize across devices. Allow removal and replacement.
+- **Disclosure** — Tell users their key stays on the device for storage, browser-local storage is not an encrypted password vault and keys do not sync. Explain local removal and revocation through the provider.
+- **Protection** — Keep AI credentials out of logs, frontend bundles and extension code. Protect against XSS and accidental disclosure. Architecture review must assess direct browser-to-Gemini requests so user keys can bypass DevPulse servers, including provider and security constraints.
+
+## Example for review
+
+Synthetic input includes a commit fixing pagination, a saved tutorial and a note describing a local experiment. The draft can describe the fix and attribute the experiment to the author. It cannot claim the tutorial was completed, the fix shipped or latency improved. Reject the experiment, approve the revision and confirm the public preview omits the note and sensitive repository details.
+
+## Boundaries
+
+Secondary only if the primary journey is ready — portfolio iframe, editable LinkedIn and X drafts, automatic synchronization and advanced exports such as Markdown, JSON, visual downloads and reusable AI context. Social sharing should use links or attachments. Live embeds target portfolio sites.
+
+Deferred — Google sign-in, GitHub Issues, a template marketplace, complex visual customization, elaborate graphics and decoration, LeetCode, Codeforces, Resume Studio, LaTeX templates, AI resumes, job-description matching and advanced career analytics. See [technical questions and dependencies](roadmap.md) for architecture review.

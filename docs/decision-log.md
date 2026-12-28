@@ -1,0 +1,58 @@
+# Decision log
+
+## Confirmed product decisions
+
+Entries D01–D06 are inherited from the owner-supplied kickoff brief, sections 2–8. Original dates and times are unknown. At the 2026-12-28 kickoff, all entries were unimplemented, with no associated implementation commits or PRs. The [kickoff session](../evidence/sessions/2026-12-28-kickoff.md) records transcription only.
+
+| ID | Context and alternatives | Decision and reasoning | Consequences | PRD |
+|---|---|---|---|---|
+| D01 | Activity statistics alone leave authors to reconstruct meaning. Separate output editors duplicate work. | Center the product on one Progress Story so reviewed content can travel across surfaces. | Edits and publication state must stay consistent. | R2, R6–R9 |
+| D02 | Whole-history analysis confuses curiosity with study and collects unrelated data. | Require intentional extension capture and separate learning status to preserve intent and minimize processing. | Unsaved activity is missed and status requires user input. | R4–R6 |
+| D03 | Resume Studio could reuse evidence but requires a separate career workflow. | Defer it and other career features to protect the one-month story journey. | No tailored resumes or job matching in the MVP. | PRD boundaries, R1–R9 |
+| D04 | Free-form generation and per-event processing risk invention and unnecessary cost. | Use structured, evidence-linked generation on demand or in batches with one initial provider and author review. | Validation and editing add work. A valid ID alone cannot establish truth. | R6–R7 |
+| D05 | Automatic publication or unrestricted source links could expose private work. | Progress Stories are private by default. Approving a story does not make it public. Publishing it requires a separate, explicit action by the author. | Public content needs a separate disclosure review. | R9–R10 |
+| D06 | Multiple coding integrations would spread ingestion effort across platforms. | Start with GitHub, supplement with manual notes and intentional learning capture. | Work elsewhere needs user context. | R1–R5 |
+
+## Approved PRD decisions · 2026-12-28
+
+The project owner and technical mentor approved the [PRD](PRD.md) on 2026-12-28, as confirmed in the owner's milestone brief. Approval time unknown. D07–D18 refine the kickoff decisions. All twelve remain unimplemented. No implementation commits or PRs exist.
+
+| ID | Context and alternatives | Decision and reasoning | Consequences | PRD |
+|---|---|---|---|---|
+| D07 | Calendar days and elapsed windows answer different questions. | Offer all six PRD ranges, suggest the browser timezone and allow changes. Store UTC timestamps. | Use the selected timezone consistently for boundaries, groups and summaries. | R2, R6, R8 |
+| D08 | Signing in should not grant repository access. | Use GitHub-only sign-in and the same DevPulse account in Chrome. Authorize repositories separately. | Defer Google sign-in. Identity sharing needs review. | R1, R4, R10 |
+| D09 | Broad access could disclose private work. | Use a minimum-permission read-only GitHub App for commits, pull requests and metadata from explicitly selected public or authorized private repositories. | Allow selection changes. Defer Issues and prevent automatic disclosure of private details. | R1, R2, R9–R10 |
+| D10 | Optional metadata can be absent. | Follow the PRD capture fields and categories. Default to Saved and treat Studied as self-reported. | No mandatory transcript or page scraping. Missing optional data cannot block saving. | R4–R5 |
+| D11 | Per-event processing wastes quota and limits author control. | Start with Gemini behind a small replaceable interface. Authors initiate single or batch requests and may revise visible instructions and regenerate. | Limit usage, preserve inputs on failure and enforce safeguards regardless of prompts. | R6–R7, R10 |
+| D12 | An evidence ID cannot validate an interpretation or a later factual edit. | Distinguish platform records, AI claims, user reports and material edits. Validate selected IDs and semantic support. | Preserve links for stylistic edits and label changed facts user-edited. Authors own their manual claims. | R3, R5–R9 |
+| D13 | Disconnecting access need not erase history. | Stop sync immediately, revoke or remove authorization and disable webhooks. Keep imports and private stories. | Deletion is separate for GitHub and future integrations. | R1, R10 |
+| D14 | Withdrawal and permanent removal have different consequences. | Apply the PRD rules for unpublishing, resource deletion, import deletion and account deletion. Explain and confirm destructive actions. | Disable public access immediately on unpublish. Respect retention choices, clean up evidence and define backup and log retention. | R5–R10 |
+| D15 | Recurring bills and dependence on an always-on owner computer are unacceptable. | Use Vercel for live web deployment and require zero recurring owner cost, free supporting services and no mandatory paid dependencies or API usage. | Verify quotas, performance and billing risk before choosing services. | R1–R10 |
+| D16 | Shared capacity is finite. | Offer capped server-side Gemini access with exhaustion notices and optional browser-local BYOK, one active key per device. | No silent charges, server storage of user keys or key sync. Disclose storage risks and support removal and replacement. Assess direct requests. | R6, R10 |
+| D17 | Multiple templates would dilute work on readability. | Use one responsive six-section template with editing, hiding, reordering and preview. | Preserve provenance and approved content across surfaces. Defer elaborate styling and a marketplace. | R7–R9 |
+| D18 | Savings and comprehension need measurement. | Adopt the PRD pilot plan for approximately 3–5 developers and five readers. | Measure time, comprehension, omissions, corrections, unsupported claims and privacy. Targets remain untested. | R1–R10 |
+
+## Proposed architecture · approval pending
+
+The product constraints above are approved. Technical implementation choices below remain proposals.
+
+| Topic | Recommendation for review | Alternative and trade-off |
+|---|---|---|
+| Application | Modular monolith with Next.js and TypeScript, separating capture, stories and publishing. | Separate services allow independent scaling but add deployment and coordination work. |
+| Persistence | PostgreSQL with Prisma for relationships, migrations and transactional updates. | Direct SQL offers query control with more manual mapping. Review constraints for deduplication and ownership. |
+| GitHub | User-triggered sync for the required GitHub App and resumable background work for long imports. | Inline requests reduce infrastructure but make interruptions harder to recover from. Worker hosting remains open. |
+| Extension | Evaluate Manifest V3 with current-page access on explicit action. | A manual URL form is simpler but loses in-page context and does not meet R4 alone. |
+| Generation | Evaluate how to enforce quotas and validate both on-demand and batch Gemini requests. | Assess latency, privacy and structured output quality for both modes. |
+| Verification | Evaluate Vitest, Playwright and GitHub Actions for unit, browser and CI checks. | Manual checks help judge visual quality but provide limited regression coverage. Verify extension testing feasibility. |
+
+## New entry template
+
+- ID, title, date/time with zone if known, author and source
+- Status (proposed, accepted, rejected or superseded), reviewers and approval references
+- Context, problem and related requirements
+- Alternatives considered and why each was accepted or rejected
+- Decision, rationale, trade-offs and consequences
+- Implementation status, commits, PRs, tests and evidence links
+- Supersedes or superseded by, if applicable
+
+Keep earlier records intact. Link significant product changes from [product evolution](product-vision.md).
