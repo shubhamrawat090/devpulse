@@ -34,6 +34,8 @@ The project owner and technical mentor approved the [PRD](PRD.md) on 2026-12-28,
 
 **D16 partially superseded by D21 on 2026-12-29.** The D16 row above records the original approval. Its shared Gemini allowance and associated controls are deferred beyond the initial MVP. The browser-local BYOK rules remain in force.
 
+**Owner-approved scope clarification · 2026-12-29 (R6, R10).** The following scope supersedes D16’s device-wide wording. **One active Gemini API key per signed-in DevPulse account per browser profile.** Isolate accounts within each profile and keep profiles separate. D21 retains optional, BYOK-only generation. The [PRD](PRD.md) requires memory-only use by default and explicit opt-in for protected local persistence. The [research review](research/byok-security-research.md) leaves credential routing unresolved.
+
 ## Approved PRD refinements · 2026-12-29
 
 The project owner and technical mentor approved D19–D23 on 2026-12-29, as recorded in the owner's review brief. Exact time unknown. These [PRD](PRD.md) refinements remain unimplemented. Architecture evaluation is pending.

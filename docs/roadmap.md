@@ -30,6 +30,16 @@ After review of this documentation update, evaluate the open technical questions
 | How will retention, deletion and unpublishing work? | Cached pages, dependent evidence, backups and logs. | Define retention periods and verify withdrawal, deletion and user retention choices. |
 | Can Vercel and supporting free services meet performance needs? | Deployment limits, latency, reliability and possible charges. | Verify current quotas, terms, costs and performance before service selection. Confirm challenge dates and release readiness. |
 
+### Unresolved BYOK and hosting questions
+
+The [BYOK research](research/byok-security-research.md) identifies the following release blockers. Vercel remains the deployment direction under D15. No provider has final infrastructure approval. Keep hosted AI disabled until all release gates are satisfied.
+
+- **Google** — Obtain written clarification on third-party handling of user keys, API-client identity and credential-use requirements. Confirm age and audience eligibility, regional availability and paid versus unpaid data-handling restrictions.
+- **Vercel** — Confirm Hobby eligibility for the competition, whether the generation function would count as a prohibited proxy, how Vercel processes end-user content and whether its data processing addendum (DPA) applies.
+- **Netlify** — Investigate the Free Usage Tier first among alternatives. Check workload limits, content terms and DPA coverage.
+- **Cloudflare** — Retain Workers as a contingency. Check framework compatibility and CPU limits for generation and imports.
+- **Whole-project cost** — Verify that hosting, storage, imports, recovery, traffic, monitoring and AI controls can operate together at ₹0 recurring owner cost, including during peak use and quota exhaustion.
+
 ## Conditional milestones
 
 Start implementation only after architecture approval by both reviewers. Advance when the relevant [acceptance checks](PRD.md) pass. Week labels indicate sequence, without guaranteed dates.
