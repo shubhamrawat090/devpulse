@@ -32,6 +32,20 @@ The project owner and technical mentor approved the [PRD](PRD.md) on 2026-12-28,
 | D17 | Multiple templates would dilute work on readability. | Use one responsive six-section template with editing, hiding, reordering and preview. | Preserve provenance and approved content across surfaces. Defer elaborate styling and a marketplace. | R7–R9 |
 | D18 | Savings and comprehension need measurement. | Adopt the PRD pilot plan for approximately 3–5 developers and five readers. | Measure time, comprehension, omissions, corrections, unsupported claims and privacy. Targets remain untested. | R1–R10 |
 
+**D16 partially superseded by D21 on 2026-12-29.** The D16 row above records the original approval. Its shared Gemini allowance and associated controls are deferred beyond the initial MVP. The browser-local BYOK rules remain in force.
+
+## Approved PRD refinements · 2026-12-29
+
+The project owner and technical mentor approved D19–D23 on 2026-12-29, as recorded in the owner's review brief. Exact time unknown. These [PRD](PRD.md) refinements remain unimplemented. Architecture evaluation is pending.
+
+| ID | Context and alternatives | Decision and reasoning | Consequences | PRD |
+|---|---|---|---|---|
+| D19 | Editing in place could expose unfinished work. | Publish an identifiable version and keep later edits in a private revision. Require review, approval and explicit republication. | Keep the previous version visible until replaced or unpublished. Preserve the link unless publication settings change. Unpublishing immediately removes access and retains the private story. | R7–R10 |
+| D20 | Sign-in must not grant repository access. | One GitHub App supports separate identity and installation flows. Use installation tokens only for explicitly selected repositories. | Keep GitHub credentials server-side. Discuss trade-offs with the owner before introducing a separate OAuth App. | R1, R4, R10 |
+| D21 | A shared allowance introduces funding, quota and privacy obligations. | Initial MVP generation is optional and BYOK-only. Retain D16 browser-local controls. Disclose Gemini data handling and allow record inspection and selection before each request. | Preserve mandatory safeguards and the full manual journey. Defer shared access pending funding and review of provider terms, privacy and quotas. | R1–R10 |
+| D22 | Continuous ingestion adds background work and cost. | Automatically import after installation and selection, then use **Sync now** for changes since the last successful sync. | Show progress, status and last success. Support recovery and duplicate-free retries. Defer scheduled sync, continuous webhooks and real-time updates. | R1–R2 |
+| D23 | Live updates could alter a reviewed story. | Keep stories as curated snapshots. New activity enters the timeline only until explicitly selected for a revision. | Apply D19 review, approval and republication rules before replacing public content. | R2, R7–R9 |
+
 ## Proposed architecture · approval pending
 
 The product constraints above are approved. Technical implementation choices below remain proposals.
@@ -40,7 +54,7 @@ The product constraints above are approved. Technical implementation choices bel
 |---|---|---|
 | Application | Modular monolith with Next.js and TypeScript, separating capture, stories and publishing. | Separate services allow independent scaling but add deployment and coordination work. |
 | Persistence | PostgreSQL with Prisma for relationships, migrations and transactional updates. | Direct SQL offers query control with more manual mapping. Review constraints for deduplication and ownership. |
-| GitHub | User-triggered sync for the required GitHub App and resumable background work for long imports. | Inline requests reduce infrastructure but make interruptions harder to recover from. Worker hosting remains open. |
+| GitHub | Evaluate resumable background work for automatic initial imports and manual incremental sync. | Inline requests reduce infrastructure but make interruptions harder to recover from. Worker hosting remains open. |
 | Extension | Evaluate Manifest V3 with current-page access on explicit action. | A manual URL form is simpler but loses in-page context and does not meet R4 alone. |
 | Generation | Evaluate how to enforce quotas and validate both on-demand and batch Gemini requests. | Assess latency, privacy and structured output quality for both modes. |
 | Verification | Evaluate Vitest, Playwright and GitHub Actions for unit, browser and CI checks. | Manual checks help judge visual quality but provide limited regression coverage. Verify extension testing feasibility. |
