@@ -38,7 +38,7 @@ The project owner and technical mentor approved the [PRD](PRD.md) on 2026-12-28,
 
 ## Approved PRD refinements · 2026-12-29
 
-The project owner and technical mentor approved D19–D23 on 2026-12-29, as recorded in the owner's review brief. Exact time unknown. These [PRD](PRD.md) refinements remain unimplemented. Architecture evaluation is pending.
+The project owner and technical mentor approved D19–D23 on 2026-12-29, as recorded in the owner's review brief. Exact time unknown. These [PRD](PRD.md) refinements remain unimplemented.
 
 | ID | Context and alternatives | Decision and reasoning | Consequences | PRD |
 |---|---|---|---|---|
@@ -48,15 +48,30 @@ The project owner and technical mentor approved D19–D23 on 2026-12-29, as reco
 | D22 | Continuous ingestion adds background work and cost. | Automatically import after installation and selection, then use **Sync now** for changes since the last successful sync. | Show progress, status and last success. Support recovery and duplicate-free retries. Defer scheduled sync, continuous webhooks and real-time updates. | R1–R2 |
 | D23 | Live updates could alter a reviewed story. | Keep stories as curated snapshots. New activity enters the timeline only until explicitly selected for a revision. | Apply D19 review, approval and republication rules before replacing public content. | R2, R7–R9 |
 
-## Proposed architecture · approval pending
+## Owner-approved architecture directions · AD01–AD08
 
-The product constraints above are approved. Technical implementation choices below remain proposals.
+The project owner and technical mentor approved the [architecture](architecture/architecture.md) including AD01–AD08 on 2026-12-30. See the [review evidence and remaining gates](../evidence/reviews/2026-12-30-architecture.md). These architecture identifiers are separate from D01–D23. Implementation is authorized and has not started. D24 remains proposed and unapproved.
+
+| ID | Owner-approved direction | Consequence | PRD |
+|---|---|---|---|
+| AD01 | Support public and private personal and organization repositories. Require individual access, authorized installation including required organization approval, and explicit DevPulse selection. | Show ownership type, visibility, access level and authorization status. Revalidate before sync and stop on uncertainty. Never automatically disclose private activity. | R1, R2, R10 |
+| AD02 | Initial imports run automatically on durable server-side execution after browser closure. PostgreSQL records jobs and checkpoints. | Bound work and retry idempotently. Later sync requires **Sync now**. No schedules, continuous webhooks or owner computer. Execution provider pending. | R1–R2 |
+| AD03 | Prioritize GitHub-resolved authors, reliable co-authors and PR creators. | Committer, merger, ownership and membership alone prove no personal contribution. Keep other activity contextual or unattributed. | R2, R7 |
+| AD04 | Import 90 days by default and show actual coverage. | Older history requires explicit backfill. | R1–R2 |
+| AD05 | Combine verified personal default-branch commits with the user's open, closed and merged PRs and their commits. | Deduplicate across paths. Avoid crawling every branch and disclose possible omissions for work outside PRs. | R1–R2 |
+| AD06 | Explain and confirm removal everywhere or explicit retention of approved representations in existing stories. | Withdraw affected publications on removal and require corrected review and republication. Exclude deleted sources from the dashboard and future generation. Explain backup limits. | R5–R10 |
+| AD07 | Prefer a Next.js and TypeScript modular monolith with PostgreSQL at ₹0 recurring owner cost. Evaluate Neon then Supabase, conditional Vercel then Netlify then Cloudflare. | Avoid extra infrastructure. Use native recovery where available and separate encrypted logical exports outside GitHub. Manually rehearse restoration before submission. Defer monthly automation. | R1–R10 |
+| AD08 | Encrypt GitHub user refresh tokens before server-side database storage for browser-independent imports. Keep the encryption key in protected server configuration outside the database. | Refresh only as needed and rotate atomically across jobs. Exclude credentials from job records, workflow payloads and logs. Revalidate individual repository access before sync. Pause and require reconnection if authorization is invalid or unverifiable. Revoke applicable credentials and delete stored refresh tokens on disconnect. Gemini BYOK storage remains browser-local. | R1, R10 |
+
+## Technical options within the approved architecture
+
+The approved directions above govern these options. Specific tools, vendors and operational details still require evaluation.
 
 | Topic | Recommendation for review | Alternative and trade-off |
 |---|---|---|
 | Application | Modular monolith with Next.js and TypeScript, separating capture, stories and publishing. | Separate services allow independent scaling but add deployment and coordination work. |
 | Persistence | PostgreSQL with Prisma for relationships, migrations and transactional updates. | Direct SQL offers query control with more manual mapping. Review constraints for deduplication and ownership. |
-| GitHub | Evaluate resumable background work for automatic initial imports and manual incremental sync. | Inline requests reduce infrastructure but make interruptions harder to recover from. Worker hosting remains open. |
+| GitHub | Evaluate resumable background work for automatic initial imports and manual incremental sync. | Inline requests reduce infrastructure but make interruptions harder to recover from. Durable execution provider remains open. |
 | Extension | Evaluate Manifest V3 with current-page access on explicit action. | A manual URL form is simpler but loses in-page context and does not meet R4 alone. |
 | Generation | Evaluate how to enforce quotas and validate both on-demand and batch Gemini requests. | Assess latency, privacy and structured output quality for both modes. |
 | Verification | Evaluate Vitest, Playwright and GitHub Actions for unit, browser and CI checks. | Manual checks help judge visual quality but provide limited regression coverage. Verify extension testing feasibility. |

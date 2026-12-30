@@ -2,7 +2,7 @@
 
 **APPROVED — Project owner and technical mentor review completed, 2026-12-28.**
 
-The project owner and technical mentor approved refinements D19–D23 on 2026-12-29. The [vision](product-vision.md) and the [approved decisions](decision-log.md) guide the requirements below. Architecture approval remains pending.
+The project owner and technical mentor approved refinements D19–D23 on 2026-12-29. The [vision](product-vision.md) and the [approved decisions](decision-log.md) guide the requirements below. Both reviewers approved the [architecture](architecture/architecture.md) on 2026-12-30.
 
 ## Outcome and audience
 
@@ -30,7 +30,7 @@ A Progress Story ties the period and owner to selected source records, claims an
 
 | ID | Requirement | Acceptance check |
 |---|---|---|
-| R1 | Authorize selected repositories through a read-only GitHub App and ingest commits, pull requests and repository metadata. | Installation and selection start the initial import automatically. Later updates require **Sync now**. A paginated sync completes, a retry creates no duplicate activity and a rate limit or interruption produces a visible recoverable state. |
+| R1 | Authorize selected repositories through a read-only GitHub App and ingest commits, pull requests and repository metadata. | Verified installation and selection start the automatic 90-day import. Closing the browser does not interrupt processing. Later updates require **Sync now**. A paginated sync completes, a retry creates no duplicate activity and a rate limit or interruption produces a visible recoverable state. |
 | R2 | Present a private engineering timeline. | Selecting a period shows the relevant dated events with repository and source context. An empty range and a failed sync look different. |
 | R3 | Capture manual work notes with minimal input. | A short debugging, research or design note can be included in the period without a linked commit. It remains labeled as self-reported. |
 | R4 | Save a YouTube video, article or documentation page through a Chrome extension. | Only a user action saves the current resource. Capture URL, available title, site and available video/channel metadata, with optional selection and notes. Missing optional metadata does not block saving. No history analysis. |
@@ -65,6 +65,8 @@ Discuss the trade-offs with the owner before considering a separate OAuth App.
 
 Request only the minimum read-only GitHub App permissions. Never request write access for ingestion. Users explicitly select public repositories and may include private repositories with explicit authorization. They can add or remove selections later.
 
+Support public and private repositories owned by individuals and organizations. Show ownership type, visibility, the developer’s access level and DevPulse authorization status. Before synchronization verify individual GitHub access, installation authorization including required organization approval, and explicit DevPulse selection. Stop safely if any condition cannot be verified.
+
 - **Commits** include SHA, message, author, timestamp, repository and relevant source links.
 - **Pull requests** include title, description, author, status, creation and update timestamps and relevant source links.
 - **Repository metadata** includes name, description, language, visibility and default branch where available.
@@ -73,9 +75,12 @@ Private activity may inform private stories. Never automatically publish private
 
 ### Synchronization (R1–R2)
 
-- **Initial import** — Start automatically after installation and repository selection. Import the activity and metadata listed above. Show progress and status, recover from interruptions and allow retries without duplicating records.
+- **Initial import** — Start automatically after installation and repository selection. Continue server-side after browser closure. Default to 90 days. Show actual imported coverage and distinguish missing coverage from inactivity. Older history requires a separate explicit backfill. Show progress and status, recover from interruptions and allow retries without duplicating records.
 - **Subsequent imports** — Only **Sync now** fetches new or updated activity since the last successful sync. Display that timestamp, show recoverable failures and allow retry without advancing the timestamp on failure.
 - **Timeline** — Show synchronized activity in the private engineering timeline. Existing stories keep their selected content.
+
+- **Branch scope** — Combine verified personal commits on the default branch with the developer’s own open, closed and merged pull requests and their associated commits. Deduplicate across paths. Do not crawl every branch. Tell users that standalone work on other branches without a pull request may be missed.
+- **Attribution** — Prioritize GitHub-resolved commit authors and reliably established co-authors. Attribute pull requests to their creators. Committing on another’s behalf, merging, repository ownership and team membership alone do not establish authorship. Keep unmatched or team activity unattributed or contextual. Never automatically use it to support personal achievements.
 
 ### Intentional capture (R4–R5)
 
@@ -119,9 +124,13 @@ Explain the consequences and require confirmation before destructive actions.
 |---|---|
 | Disconnect GitHub | Immediately stop future synchronization, revoke or remove stored authorization credentials and disable or remove any associated webhooks. Keep imported records and private stories. Require a separate explicit action to delete imports. Apply this separation to future integrations too. |
 | Unpublish a story | Immediately disable public access through the link. Keep the private story and require explicit republication. |
-| Delete a learning resource | Remove it from the dashboard and future generation. Keep its content in existing approved stories only if the user chooses retention. |
-| Delete imported GitHub activity | Remove selected records and dependent evidence references. Preserve unrelated notes and stories wherever possible. |
+| Delete a source | Remove it from the dashboard and future generation. Preserve unrelated notes and stories. For existing story dependencies, explain both choices below and require confirmation. |
 | Delete an account | Disable public pages, revoke integrations and initiate permanent deletion of personal data. Define backup and log retention before release. Do not promise immediate erasure of every backup without a technical guarantee. |
+
+For a source used in a story, identify affected versions and explain backup retention and delayed expiry before confirming either action.
+
+1. **Remove everywhere** — Withdraw affected public stories, delete the source and dependent evidence and remove its representations. A corrected revision requires review, approval and explicit republication.
+2. **Retain in existing stories** — Only with explicit consent, preserve the approved representation in existing stories. Remove the underlying source from active use. Do not use the retained copy as new evidence or future generation input.
 
 ### Cost and AI access (R6, R10)
 

@@ -6,7 +6,7 @@ DevPulse will help developers turn GitHub activity, intentionally saved learning
 
 > The hard work should remain yours. The overhead around that hard work should not.
 
-**Status** — Product vision documented. The project owner and technical mentor approved the [PRD](docs/PRD.md) on 2026-12-28. [Product decisions](docs/decision-log.md) are recorded. Architecture approval is pending. Application implementation has not started and there is no runnable application yet.
+**Status** — The project owner and technical mentor approved the [PRD](docs/PRD.md) on 2026-12-28 and the [architecture](docs/architecture/architecture.md) on 2026-12-30. [Implementation is authorized](evidence/reviews/2026-12-30-architecture.md) and has not started. There is no runnable application yet. Deployment remains gated and hosted AI stays disabled.
 
 ## Start here
 
