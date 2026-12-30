@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+body {
+  background: #f8f9fc;
+  color: #17233b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button { cursor: pointer; }
+button:focus-visible { outline: 3px solid #e67c22; outline-offset: 4px; }
