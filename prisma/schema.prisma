@@ -10,3 +10,259 @@ datasource db {
 model Foundation {
   id Int @id
 }
+
+// Better Auth core tables. GitHub identity is Account(providerId, accountId).
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  timezone      String    @default("UTC")
+  disabledAt    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  accounts      Account[]
+  sessions      Session[]
+  sources       Source[]
+  stories       Story[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique @map("tokenDigest")
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, expiresAt])
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId            String
+  credentialEpoch       Int       @default(0)
+  accountId             String
+  accessToken           String?
+  refreshToken          String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  idToken               String?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@unique([userId, providerId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+enum SourceKind {
+  RESOURCE
+  NOTE
+}
+
+enum LearningStatus {
+  SAVED
+  IN_PROGRESS
+  STUDIED
+}
+
+enum ResourceType {
+  ARTICLE
+  DOCUMENTATION
+  YOUTUBE
+  OTHER
+}
+
+enum Category {
+  LEARNING_MATERIAL
+  TECHNICAL_REFERENCE
+  PROJECT_INSPIRATION
+}
+
+enum Provenance {
+  CAPTURED
+  SELF_REPORTED
+  USER_EDITED
+}
+
+enum SectionKind {
+  OVERVIEW
+  BUILDING
+  LEARNING
+  TIMELINE
+  PROJECTS
+  PROVENANCE
+}
+
+model Source {
+  id        String            @default(cuid())
+  ownerId   String
+  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind      SourceKind
+  resource  LearningResource?
+  note      WorkNote?
+  snapshots RevisionSource[]
+
+  @@id([ownerId, id])
+  @@unique([ownerId, id, kind])
+}
+
+model LearningResource {
+  ownerId        String
+  id             String
+  kind           SourceKind             @default(RESOURCE)
+  source         Source                 @relation(fields: [ownerId, id, kind], references: [ownerId, id, kind], onDelete: Cascade, onUpdate: Restrict)
+  originalUrl    String
+  domain         String
+  type           ResourceType
+  title          String?
+  youtubeVideoId String?
+  channel        String?
+  thumbnail      String?
+  selectedText   String?
+  annotation     String?
+  category       Category
+  status         LearningStatus         @default(SAVED)
+  savedAt        DateTime               @default(now()) @db.Timestamptz(3)
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @db.Timestamptz(3)
+  changes        LearningStatusChange[]
+
+  @@id([ownerId, id])
+  @@unique([ownerId, id, kind])
+  @@index([ownerId, status, savedAt])
+}
+
+model LearningStatusChange {
+  id             String           @id @default(uuid()) @db.Uuid
+  ownerId        String
+  resourceId     String
+  resource       LearningResource @relation(fields: [ownerId, resourceId], references: [ownerId, id], onDelete: Cascade, onUpdate: Restrict)
+  previousStatus LearningStatus
+  newStatus      LearningStatus
+  changedAt      DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@index([ownerId, resourceId, changedAt])
+}
+
+model WorkNote {
+  ownerId    String
+  id         String
+  kind       SourceKind @default(NOTE)
+  source     Source     @relation(fields: [ownerId, id, kind], references: [ownerId, id, kind], onDelete: Cascade, onUpdate: Restrict)
+  text       String
+  occurredAt DateTime   @db.Timestamptz(3)
+  provenance Provenance @default(SELF_REPORTED)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@id([ownerId, id])
+  @@unique([ownerId, id, kind])
+  @@index([ownerId, occurredAt])
+}
+
+model Story {
+  ownerId           String
+  id                String          @default(cuid())
+  owner             User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  currentRevisionId String?
+  currentRevision   StoryRevision?  @relation("Current", fields: [ownerId, id, currentRevisionId], references: [ownerId, storyId, id], onDelete: NoAction, onUpdate: NoAction)
+  revisions         StoryRevision[] @relation("History")
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@id([ownerId, id])
+}
+
+model StoryRevision {
+  ownerId     String
+  storyId     String
+  id          String           @default(cuid())
+  story       Story            @relation("History", fields: [ownerId, storyId], references: [ownerId, id], onDelete: Cascade, onUpdate: Restrict)
+  currentFor  Story[]          @relation("Current")
+  number      Int
+  periodStart DateTime         @db.Timestamptz(3)
+  periodEnd   DateTime         @db.Timestamptz(3)
+  timezone    String
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  sections    StorySection[]
+  sources     RevisionSource[]
+
+  @@id([ownerId, id])
+  @@unique([ownerId, storyId, id])
+  @@unique([ownerId, storyId, number])
+}
+
+model StorySection {
+  ownerId    String
+  revisionId String
+  revision   StoryRevision @relation(fields: [ownerId, revisionId], references: [ownerId, id], onDelete: Cascade, onUpdate: Restrict)
+  kind       SectionKind
+  position   Int
+  visible    Boolean       @default(true)
+  claims     Claim[]
+
+  @@id([ownerId, revisionId, kind])
+  @@unique([ownerId, revisionId, position])
+}
+
+model RevisionSource {
+  ownerId    String
+  revisionId String
+  sourceId   String
+  revision   StoryRevision  @relation(fields: [ownerId, revisionId], references: [ownerId, id], onDelete: Cascade, onUpdate: Restrict)
+  source     Source         @relation(fields: [ownerId, sourceId], references: [ownerId, id], onDelete: NoAction, onUpdate: Restrict)
+  snapshot   String
+  provenance Provenance
+  capturedAt DateTime       @default(now()) @db.Timestamptz(3)
+  links      EvidenceLink[]
+
+  @@id([ownerId, revisionId, sourceId])
+  @@index([ownerId, sourceId])
+}
+
+model Claim {
+  ownerId     String
+  revisionId  String
+  id          String         @default(cuid())
+  sectionKind SectionKind
+  section     StorySection   @relation(fields: [ownerId, revisionId, sectionKind], references: [ownerId, revisionId, kind], onDelete: Cascade, onUpdate: Restrict)
+  text        String
+  position    Int
+  provenance  Provenance     @default(SELF_REPORTED)
+  links       EvidenceLink[]
+
+  @@id([ownerId, revisionId, id])
+  @@unique([ownerId, revisionId, sectionKind, position])
+}
+
+model EvidenceLink {
+  ownerId    String
+  revisionId String
+  claimId    String
+  sourceId   String
+  claim      Claim          @relation(fields: [ownerId, revisionId, claimId], references: [ownerId, revisionId, id], onDelete: Cascade, onUpdate: Restrict)
+  snapshot   RevisionSource @relation(fields: [ownerId, revisionId, sourceId], references: [ownerId, revisionId, sourceId], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([ownerId, revisionId, claimId, sourceId])
+  @@index([ownerId, revisionId, sourceId])
+}

@@ -6,7 +6,7 @@ DevPulse will help developers turn GitHub activity, intentionally saved learning
 
 > The hard work should remain yours. The overhead around that hard work should not.
 
-**Status** — The [approved architecture](docs/architecture/architecture.md) is in its first implementation milestone. The workspace preview filters synthetic activity. No accounts, live repositories, publication or AI are connected. Deployment remains gated.
+**Status** — The [approved architecture](docs/architecture/architecture.md) has a private data model and server-side identity foundation under review. The workspace preview filters synthetic activity. Live sign-in, repository access, publication, AI and deployment remain gated.
 
 ## Local development
 
@@ -33,12 +33,20 @@ npm run db:check
 
 Review the target before applying migrations. The first migration creates only a Foundation marker. The check reads it through Prisma and disconnects. For future schema changes run `npx prisma migrate dev --name descriptive_name` against a disposable development database with shadow database access. Review SQL and regenerate the client.
 
+## Identity foundation (Milestone 3A)
+
+Sign-in is disabled without the four server settings in `.env.example`. Use only the existing GitHub App direction. Configure its HTTPS callback at `/api/auth/callback/github` on the exact `BETTER_AUTH_URL` origin (no trailing slash). Supply the App's `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_CLIENT_SECRET` privately. Grant read-only **Email addresses** account permission. DevPulse requires a verified primary email and a stable numeric GitHub ID. Sign-in does not install the App or select repositories.
+
+Set `BETTER_AUTH_SECRETS` to comma-separated positive version numbers and independent random base64url values separated by a colon, newest first. Generate at least 32 random bytes per version outside the repository. Retain old keys until protected data is migrated or invalidated. Never use a public environment prefix. Leave legacy singleton secrets unset. Live OAuth remains unverified. See the [3A review](evidence/sessions/2026-12-31-milestone-3a.md) before activation.
+
+Run `npm run test:db` only after migration on a disposable PostgreSQL database. It creates and removes synthetic fixtures. Loopback is accepted by default. For an authorized remote test, independently verify the endpoint, role, database and TLS first. Set `DEVPULSE_TEST_TARGET_SHA256` in the test process to the lowercase SHA-256 hex digest of the expected pooled hostname concatenated with the database path (including its leading slash). No protocol, credentials, port or query parameters enter this digest. Keep the fingerprint outside project files. Run tests without concurrent writers.
+
 ## Checks and boundaries
 
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Use `npm start` after building to serve the production preview locally. [CI](.github/workflows/ci.yml) also applies the migration and verifies it against a disposable PostgreSQL service on an isolated runner. Its trust authentication is for that runner only.
 
 - `src/app` contains the App Router layout, presentation and local preview filters.
-- [Domain modules](src/modules/) define ownership for identity, GitHub, synchronization, activity, learning, stories, evidence and publication. Only activity has executable domain logic so far. Keep React, Next.js and database adapters outside the domain.
+- [Domain modules](src/modules/) define ownership for identity, GitHub, synchronization, activity, learning, stories, evidence and publication. Keep React, Next.js and database adapters outside the domain. Private requests enter through [the session-checked DAL](src/server/dal.ts).
 - `src/server` holds database settings and client creation. The smoke check uses these directly, without exposing a database endpoint.
 - `prisma/`, `scripts/` and `tests/` contain migrations, operational checks and unit tests respectively.
 
