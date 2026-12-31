@@ -1,5 +1,7 @@
 # Session record template
 
+[December 31 · 3B.1 private capture and validation](2026-12-31-private-capture.md)
+
 Create YYYY-MM-DD-topic.md per real Codex session. Add a suffix for repeats. Update the lifecycle index.
 
 - Date, time, timezone and whether observed or estimated

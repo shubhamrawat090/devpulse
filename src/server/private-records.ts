@@ -1,4 +1,5 @@
 import "server-only";
+import { captures } from "./captures";
 import { Prisma, SectionKind, type LearningStatus, type PrismaClient } from "@prisma/client";
 import type { Actor } from "./identity/actor";
 
@@ -93,6 +94,7 @@ export function ownedRecords(db: PrismaClient, actor: Actor) {
   const ownerId = actor?.userId;
   if (typeof ownerId !== "string" || !ownerId) throw new Error("Unauthorized");
   return {
+    ...captures(db, ownerId),
     async resource(id: string) {
       checkId(id);
       return requireRow(await db.learningResource.findUnique({
@@ -103,8 +105,12 @@ export function ownedRecords(db: PrismaClient, actor: Actor) {
       checkId(id);
       if (!["SAVED", "IN_PROGRESS", "STUDIED"].includes(status)) missing();
       // The database appends transition history in this same statement.
-      const changed = await db.learningResource.updateMany({ where: { ownerId, id }, data: { status } });
-      if (changed.count !== 1) missing();
+      const changed = await db.learningResource.updateMany({
+        where: { ownerId, id, status: { not: status } }, data: { status },
+      });
+      if (!changed.count) requireRow(await db.learningResource.findUnique({
+        where: { ownerId_id: { ownerId, id } }, select: { id: true },
+      }));
     },
     async deleteNote(id: string) {
       checkId(id);
