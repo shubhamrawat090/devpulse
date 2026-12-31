@@ -50,7 +50,7 @@ The project owner and technical mentor approved D19–D23 on 2026-12-29, as reco
 
 ## Owner-approved architecture directions · AD01–AD08
 
-The project owner and technical mentor approved the [architecture](architecture/architecture.md) including AD01–AD08 on 2026-12-30. See the [review evidence and remaining gates](../evidence/reviews/2026-12-30-architecture.md). These architecture identifiers are separate from D01–D23. Implementation is authorized and has not started. D24 remains proposed and unapproved.
+The project owner and technical mentor approved the [architecture](architecture/architecture.md) including AD01–AD08 on 2026-12-30. See the [review evidence and remaining gates](../evidence/reviews/2026-12-30-architecture.md). These architecture identifiers are separate from D01–D23. Implementation was authorized at approval. See the [identity checkpoint](../evidence/sessions/2026-12-31-milestone-3a.md) for subsequent work. D24 remains proposed and unapproved.
 
 | ID | Owner-approved direction | Consequence | PRD |
 |---|---|---|---|
@@ -87,3 +87,17 @@ The approved directions above govern these options. Specific tools, vendors and 
 - Supersedes or superseded by, if applicable
 
 Keep earlier records intact. Link significant product changes from [product evolution](product-vision.md).
+
+## Product Experience Decisions — 2026-12-31
+
+The owner approved each selection in the [December 31 discovery session](../evidence/sessions/2026-12-31-product-prototype-brainstorm.md). These guide the [experience](product-experience.md). Implementation remains pending. References use [PRD](PRD.md) sections and [architecture](architecture/architecture.md) section numbers.
+
+| ID | Approved | Context and alternative | Owner selection and reason | Implication | PRD · architecture |
+|---|---|---|---|---|---|
+| PX-01 | 2026-12-31 | Activity counts miss learning | A new way for developers to communicate progress, so work has context | Connect claims to evidence | Outcome and audience · §§3, 9 |
+| PX-02 | 2026-12-31 | A profile-only home hides capture work | Private hybrid Workspace with prominent preview keeps visibility legible | Always expose preview and pending changes | Primary journey, R9 · §§3, 10 |
+| PX-03 | 2026-12-31 | A chronology alone buries accomplishments | Hybrid story-led Developer Profile gives readers a starting point | Feature stories before timeline and deeper journeys | R8 · §§9–10 |
+| PX-04 | 2026-12-31 | Separate editors could diverge | Journey and Project Stories share one engine to preserve provenance | Vary focus, reuse editing and versioning | R6–R8 · §§3, 9–10 |
+| PX-05 | 2026-12-31 | Repeated event lists add little insight | Timeline gives chronology and stories explain meaning | Link events to narrative without repeating it | R2, R8 · §9 |
+| PX-06 | 2026-12-31 | Repeated social composition costs time | LinkedIn distributes externally while DevPulse organizes the evidence | Sharing need not depend on social integration | Outcome and audience, R9 · §10 |
+| PX-07 | 2026-12-31 | Live mirroring can disclose edits | Only explicitly selected, approved and published immutable versions are public to preserve consent | Keep drafts private and require explicit republication under D05, D19, D23 | R7–R10 · §§10, 13 |

@@ -6,7 +6,7 @@ Indicative sequencing only. Plan backwards from submission on January 26, 2027. 
 
 The owner and technical mentor approved the [PRD](PRD.md) and [D07–D18](decision-log.md) on 2026-12-28 and refinements D19–D23 on 2026-12-29. The period rules, account model, ingestion scope, learning statuses, AI behavior, publication and deletion rules, budget, template and pilot targets are settled. Pilot results remain pending.
 
-The project owner and technical mentor approved the [architecture](architecture/architecture.md) including AD01–AD08 on 2026-12-30. [Both verdicts and release gates](../evidence/reviews/2026-12-30-architecture.md) are recorded. Implementation is authorized and has not started.
+The project owner and technical mentor approved the [architecture](architecture/architecture.md) including AD01–AD08 on 2026-12-30. [Both verdicts and release gates](../evidence/reviews/2026-12-30-architecture.md) are recorded. Implementation was authorized at approval. See the [identity checkpoint](../evidence/sessions/2026-12-31-milestone-3a.md) for subsequent work.
 
 | Artifact | Owner | Technical mentor |
 |---|---|---|
@@ -56,3 +56,5 @@ Target January 3, 2027 for the first implementation slice. Verify PostgreSQL con
 Use provider-native recovery where available and encrypted logical exports kept separately from production and outside GitHub. Verify a backup destination and perform one isolated manual restore before submission. Recovery remains unproven. Defer automated monthly rehearsals, Redis, R2, object storage and separate worker servers unless justified by demonstrated need.
 
 Test and document each slice as it lands. Start CI with the first executable checks. If time tightens, leave secondary work out and bring any primary scope change to the owner and mentor.
+
+Track the [functional prototype](prototype-brief.md) against the [evidence plan](evidence-pack-plan.md).

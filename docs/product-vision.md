@@ -22,3 +22,15 @@ These choices come from prior user and ChatGPT discovery summarized in the kicko
 - **D04–D05** — A convincing summary can still be wrong or disclose private work. Evidence, author control and publication consent became part of the workflow.
 
 Append changes with decision IDs and the feedback or observations that motivated them. Keep proposed outcomes distinct from measured results.
+
+## December 31, 2026 · Owner discovery
+
+**A new way for developers to communicate their progress.**
+
+> Spend more time building and learning. Spend less time explaining what you've done.
+
+Repository work, personal projects, structured upskilling, data structures and algorithms practice, system design study, certifications, documentation, articles, YouTube resources and personal reflections leave different traces. A résumé compresses months into lines. GitHub can show a fix while missing the learning behind it. Preparing and distributing repeated LinkedIn posts takes time away from the work itself.
+
+DevPulse brings engineering, learning and personal accomplishments together in editable, evidence-backed Progress Stories and a shareable Developer Profile. Developers should be able to explain progress without mastering content creation. LinkedIn can distribute a story organized here. Recruiters asking for a DevPulse profile is a long-term hypothesis without market validation.
+
+See the [owner summary](../evidence/sessions/2026-12-31-product-prototype-brainstorm.md), [experience](product-experience.md) and [prototype](prototype-brief.md) for PX-01 through PX-07.

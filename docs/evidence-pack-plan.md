@@ -1,0 +1,39 @@
+# DevPulse · Build with Codex evidence pack
+
+## Submission checklist
+
+GeeksforGeeks One-Month Challenge, intended submission January 26, 2027. Source is the owner-supplied form requirements in the [checkpoint](../evidence/sessions/2026-12-31-evidence-foundation.md). The live form and supported extensions still need verification.
+
+- Owner enters name, email, Codex account email and confirmed workshop attendance date directly on the form. Keep these private.
+- Project title **DevPulse**. Supply the [public GitHub repository](https://github.com/shubhamrawat090/devpulse) with [source](https://github.com/shubhamrawat090/devpulse/tree/main/src), [commits](https://github.com/shubhamrawat090/devpulse/commits/main), [PR history](https://github.com/shubhamrawat090/devpulse/pulls?q=is%3Apr), [AGENTS.md](../AGENTS.md) and [tests](https://github.com/shubhamrawat090/devpulse/tree/main/tests).
+- Upload **one supported Codex evidence-pack file, maximum 10 MB** covering development lifecycle, capabilities and models. Confirm the format in the actual form before rendering.
+- Provide a live project URL or runnable release link with [setup and reproduction steps](../README.md). Pending. Repository visibility alone cannot close Ship.
+
+## Proposed reading order
+
+Use the [eight-stage tracker](../evidence/lifecycle/README.md) as the contents page. Include dated excerpts and commit-pinned links for each transition.
+
+| When | Evidence and change | Open question |
+|---|---|---|
+| Dec 28–29 | [Vision](product-vision.md), [approved PRD](PRD.md), [D01–D23](decision-log.md). Intentional capture displaced passive tracking. D21 deferred D16 shared AI capacity. | Pilot outcomes |
+| Dec 29–30 | [BYOK, Vercel, Netlify and Cloudflare research](research/byok-security-research.md), [architecture AD01–AD08](architecture/architecture.md), [approval](../evidence/reviews/2026-12-30-architecture.md). Manual workflow protects usefulness while hosted AI is disabled. | D24 proposed and unapproved, provider terms and ₹0 feasibility |
+| Dec 30–31 | [Foundation](../evidence/sessions/2026-12-30-foundation.md), [Neon Free live evaluation](../evidence/reviews/2026-12-31-neon-feasibility.md). Nineteen reads support connectivity. | Suspend behavior and recovery |
+| Dec 31 | [Background experiments](../evidence/reviews/2026-12-31-background-execution-feasibility.md) and [Cloudflare Workflows](../evidence/reviews/2026-12-31-cloudflare-workflows-feasibility.md). Synthetic recovery exercises cannot establish hosted viability. | Hosted execution and CPU limits |
+| Dec 31 | [Better Auth and private identity](../evidence/sessions/2026-12-31-milestone-3a.md), fixture cleanup findings and [Actions](https://github.com/shubhamrawat090/devpulse/actions). | Live consent and credential lifecycle |
+| Dec 31 onward | [Owner interactions](../evidence/interactions/index.md) → [Workspace and hybrid profile](product-experience.md) → [prototype](prototype-brief.md) → [conditional roadmap](roadmap.md). | Capture, curation, manual storytelling, publication and release checks |
+
+## Attribution and verification
+
+The owner supplied the idea, problem, choices and approvals. ChatGPT assisted brainstorming, strategy, architecture discussion, technical guidance, reviews and documentation planning per owner account. Preserve [summaries and export gaps](../evidence/interactions/README.md) separately from [Codex records](../evidence/sessions/README.md) covering inspection, implementation, tests, debugging, reports and Git operations.
+
+Label each claim with source, date and category: owner report, ChatGPT summary, Codex report, observed tool output, independently checked GitHub or test result, engineering assumption or unresolved item. Include actual test outputs or safe excerpts with commands and environment. Record failures and corrections. Never infer model, effort or usage from prompt recommendations. Missing fields use “Not available in source records”.
+
+## Assembly controls
+
+Maintain the [SHA-256 manifest](../evidence/SHA256SUMS) for tracked evidence and referenced project Markdown using Git blob contents, excluding the manifest itself. Verify against the checkpoint revision, regenerate after changes and include hashes of final selected artifacts. Keep the final upload hash separately. Review redactions, permissions, working links and reproduction from a clean checkout. Compress optional images first, check actual file size against 10 MB and reopen the single file before submission.
+
+## Two evidence layers
+
+**Public evidence.** Use stable labels, sanitized requests, selected outputs, decisions, milestones, test outcomes and verifiable Git history. Link each record to its source, date, attribution and verification status. The public manifest hashes public files only.
+
+**Private source archive.** Preserve the original local session logs, identifiers, detailed counters, timestamps and message fingerprints under owner control. Keep the mapping to public labels private. Before assembling the submission, check the form requirements and owner consent for each proposed excerpt. Never upload the archive wholesale. Inspect every outgoing revision for sensitive data.

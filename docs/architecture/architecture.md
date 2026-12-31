@@ -2,7 +2,7 @@
 
 ## 1. Status and recommendation
 
-**APPROVED — December 30, 2026.** The project owner and technical mentor approved this architecture, including AD01–AD08. [Review record and conditions](../../evidence/reviews/2026-12-30-architecture.md). Implementation is authorized and has not started. The [PRD](../PRD.md), [decision log](../decision-log.md) and [roadmap](../roadmap.md) remain authoritative for scope, decisions and delivery.
+**APPROVED — December 30, 2026.** The project owner and technical mentor approved this architecture, including AD01–AD08. [Review record and conditions](../../evidence/reviews/2026-12-30-architecture.md). Implementation was authorized at approval. See the [identity checkpoint](../../evidence/sessions/2026-12-31-milestone-3a.md) for subsequent work. The [PRD](../PRD.md), [decision log](../decision-log.md) and [roadmap](../roadmap.md) remain authoritative for scope, decisions and delivery.
 
 **Owner-approved direction** — AD07 favors a Next.js and TypeScript modular monolith with PostgreSQL. The product must deliver a private capture → curate → approve → publish journey without AI. Hosted AI stays disabled. The ₹0 recurring budget covers the whole service.
 

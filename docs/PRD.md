@@ -150,3 +150,7 @@ Synthetic input includes a commit fixing pagination, a saved tutorial and a note
 Secondary only if the primary journey is ready — portfolio iframe, editable LinkedIn and X drafts and advanced exports such as Markdown, JSON, visual downloads and reusable AI context. Social sharing should use links or attachments. Live embeds target portfolio sites.
 
 Deferred — scheduled automatic synchronization, continuous webhook ingestion, real-time activity updates, Google sign-in, GitHub Issues, a template marketplace, complex visual customization, elaborate graphics and decoration, LeetCode, Codeforces, Resume Studio, LaTeX templates, AI resumes, job-description matching and advanced career analytics. See [technical questions and dependencies](roadmap.md) for architecture review.
+
+## Related product guidance
+
+[Vision](product-vision.md) → [Workspace and Developer Profile](product-experience.md) → [prototype walkthrough](prototype-brief.md). The [PX decisions](decision-log.md) describe presentation and retain the approval and publication rules above.
