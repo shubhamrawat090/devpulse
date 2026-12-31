@@ -18,3 +18,5 @@ Link only completed work as evidence. A planned check does not count as a result
 For each milestone, link the requirement → decision → [session](../sessions/README.md) → commit or PR → [test report](../test-reports/README.md) → [review](../reviews/README.md) → release. Add [screenshots](../screenshots/README.md) where they clarify behavior. Keep discovery discussions separate from Codex execution.
 
 [3B.1 release validation](../sessions/2026-12-31-private-capture.md) supersedes the earlier audit checkpoint. Versioned HMAC only, 65 unit passes and successful isolated webpack build. Database tests reserved for disposable CI.
+
+GitHub verified [93c803b5ccb77c38b3d4216c49dd2f66fe7a2e4e](https://github.com/shubhamrawat090/devpulse/commit/93c803b5ccb77c38b3d4216c49dd2f66fe7a2e4e) on `feature/milestone-3b-private-capture`. [Actions run 53015212323](https://github.com/shubhamrawat090/devpulse/actions/runs/53015212323) completed successfully, including migration deployment, marker check and integration tests on disposable PostgreSQL 17, plus the production build.

@@ -57,3 +57,5 @@ A transaction inserts the source with conflict skipping and creates its detail o
 Responses use private, no-store. Errors have a single error string. Invalid input 400, missing session 401, origin mismatch 403, unavailable or foreign resource 404, key conflict 409, unexpected failure 503. No request content is logged by the handlers. Treat saved URLs and text as private untrusted input in future clients.
 
 See [local setup](../README.md) for migration and database-test safeguards. No extension credential flow, enrichment, dashboard, publication or AI is included.
+
+GitHub verified [93c803b5ccb77c38b3d4216c49dd2f66fe7a2e4e](https://github.com/shubhamrawat090/devpulse/commit/93c803b5ccb77c38b3d4216c49dd2f66fe7a2e4e) on `feature/milestone-3b-private-capture`. [Actions run 53015212323](https://github.com/shubhamrawat090/devpulse/actions/runs/53015212323) completed successfully, including migration deployment, marker check and integration tests on disposable PostgreSQL 17, plus the production build.
