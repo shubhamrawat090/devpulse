@@ -114,15 +114,18 @@ enum SectionKind {
 }
 
 model Source {
-  id        String            @default(cuid())
-  ownerId   String
-  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  kind      SourceKind
-  resource  LearningResource?
-  note      WorkNote?
-  snapshots RevisionSource[]
+  captureKey    String?
+  requestDigest String?
+  id            String            @default(cuid())
+  ownerId       String
+  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind          SourceKind
+  resource      LearningResource?
+  note          WorkNote?
+  snapshots     RevisionSource[]
 
   @@id([ownerId, id])
+  @@unique([ownerId, captureKey])
   @@unique([ownerId, id, kind])
 }
 

@@ -1,4 +1,13 @@
 import "dotenv/config";
+import { headers as nextHeaders } from "next/headers";
+import { identityRuntime } from "../src/server/identity/runtime";
+import { CaptureConflict } from "../src/modules/learning/capture";
+import * as resources from "../src/app/api/resources/route";
+import * as notes from "../src/app/api/work-notes/route";
+import { PATCH } from "../src/app/api/resources/[id]/status/route";
+
+vi.mock("next/headers", () => ({ headers: vi.fn() }));
+vi.mock("../src/server/identity/runtime", () => ({ identityRuntime: vi.fn() }));
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { makeSignature, symmetricEncrypt, symmetricDecrypt } from "better-auth/crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -175,6 +184,166 @@ describe("PostgreSQL constraints independent of DAL", () => {
     await expect(db.account.updateMany({ where: { userId: b }, data: { accountId } }))
       .rejects.toMatchObject({ code: "P2002" });
     await expect(db.user.update({ where: { id: a }, data: { timezone: "Not/AZone" } })).rejects.toThrow();
+  });
+});
+
+describe("private capture", () => {
+  beforeAll(() => {
+    vi.stubEnv("CAPTURE_HMAC_KEYS", "v1:" + randomBytes(32).toString("hex"));
+    return () => vi.unstubAllEnvs();
+  });
+  const resource = { url: "https://youtu.be/0123456789_", category: "LEARNING_MATERIAL" };
+  const body = { text: "  synthetic investigation  " };
+
+  it("serializes concurrent saves and preserves original acknowledgements", async () => {
+    const key = randomUUID();
+    const where = { ownerId: a };
+    const before = await db.source.count({ where });
+    const save = () => alice.capture("RESOURCE", key, resource);
+    const [first, second] = await Promise.all([save(), save()]);
+    expect(first).toEqual(second);
+    expect(first).toMatchObject({ domain: "youtu.be", type: "YOUTUBE", youtubeVideoId: "0123456789_",
+      status: "SAVED", provenance: "CAPTURED" });
+    expect(await db.source.count({ where })).toBe(before + 1);
+    expect(await db.source.findFirst({ where: { ...where, id: first.id } })).toMatchObject({ kind: "RESOURCE" });
+    await expect(alice.capture("RESOURCE", key, { ...resource, annotation: "new" })).rejects.toBeInstanceOf(CaptureConflict);
+    await expect(alice.capture("NOTE", key, body)).rejects.toBeInstanceOf(CaptureConflict);
+    expect((await alice.capture("RESOURCE", randomUUID(), resource)).id).not.toBe(first.id);
+    await alice.changeStatus(first.id, "STUDIED");
+    await alice.changeStatus(first.id, "STUDIED");
+    expect(await save()).toEqual(first);
+    const items = await alice.resources(new URLSearchParams("status=STUDIED&category=LEARNING_MATERIAL&limit=1"));
+    expect(items).toMatchObject([{ id: first.id, provenance: "CAPTURED", statusProvenance: "SELF_REPORTED" }]);
+    expect(await db.learningStatusChange.findMany({ where: { ...where, resourceId: first.id } }))
+      .toMatchObject([{ previousStatus: "SAVED", newStatus: "STUDIED" }]);
+    expect((await bob.resources(new URLSearchParams())).some(x => x.id === first.id)).toBe(false);
+    await expect(bob.resource(first.id)).rejects.toThrow("Record unavailable");
+    expect((await bob.capture("RESOURCE", key, resource)).id).not.toBe(first.id);
+  });
+
+  it("retains self-report on return to SAVED and records concurrent identical writes once", async () => {
+    const key = randomUUID();
+    const save = () => alice.capture("RESOURCE", key, resource);
+    const first = await save();
+    const { id } = first;
+    const where = { ownerId: a, resourceId: id };
+    const current = async () => (await alice.resources(new URLSearchParams())).find(row => row.id === id);
+    expect(await current()).toMatchObject({ status: "SAVED", statusProvenance: "CAPTURED" });
+    await Promise.all([alice.changeStatus(id, "IN_PROGRESS"), alice.changeStatus(id, "IN_PROGRESS")]);
+    expect(await db.learningStatusChange.count({ where })).toBe(1);
+    expect(await current()).toMatchObject({ status: "IN_PROGRESS", statusProvenance: "SELF_REPORTED" });
+    await alice.changeStatus(id, "SAVED");
+    expect(await db.learningStatusChange.count({ where })).toBe(2);
+    expect(await current()).toMatchObject({ status: "SAVED", provenance: "CAPTURED", statusProvenance: "SELF_REPORTED" });
+    expect(await current()).not.toHaveProperty("_count");
+    expect(await save()).toEqual(first);
+  });
+
+  it.each(["RESOURCE", "NOTE"] as const)("serializes conflicting resource and %s requests", async kind => {
+    const key = randomUUID();
+    const where = { ownerId: b };
+    const before = await db.source.count({ where });
+    const attempts = [
+      () => bob.capture("RESOURCE", key, resource),
+      () => bob.capture(kind, key, kind === "NOTE" ? body : { ...resource, title: "Other" }),
+    ];
+    const results = await Promise.allSettled(attempts.map(run => run()));
+    expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
+    for (const [i, result] of results.entries()) {
+      if (result.status === "fulfilled") await expect(attempts[i]()).resolves.toEqual(result.value);
+      else {
+        expect(result.reason).toBeInstanceOf(CaptureConflict);
+        await expect(attempts[i]()).rejects.toBeInstanceOf(CaptureConflict);
+      }
+    }
+    expect(await db.source.count({ where })).toBe(before + 1);
+  });
+
+  it("creates one self-reported note per key and isolates both lists", async () => {
+    const key = randomUUID();
+    const start = Date.now();
+    const save = () => alice.capture("NOTE", key, body);
+    const [one, two] = await Promise.all([save(), save()]);
+    expect(one).toEqual(two);
+    expect(await save()).toEqual(one);
+    expect(one).toMatchObject({ provenance: "SELF_REPORTED", text: body.text.trim() });
+    expect(await db.source.findFirst({ where: { ownerId: a, id: one.id } })).toMatchObject({ kind: "NOTE" });
+    const notes = await alice.notes(new URLSearchParams());
+    expect(notes.filter(n => n.id === one.id)).toHaveLength(1);
+    expect(+notes[0].occurredAt).toBeGreaterThanOrEqual(start);
+    expect((await bob.notes(new URLSearchParams())).some(n => n.id === one.id)).toBe(false);
+    expect((await bob.capture("NOTE", key, body)).id).not.toBe(one.id);
+    await expect(alice.capture("NOTE", key, { text: "different" })).rejects.toBeInstanceOf(CaptureConflict);
+  });
+
+  it("rolls back parent and retry reservation on a detail constraint failure", async () => {
+    const faulty = db.$extends({ query: { workNote: { create({ args, query }) {
+      args.data.text = " ";
+      return query(args);
+    } } } });
+    const key = randomUUID();
+    const where = { ownerId: a };
+    const before = await db.source.count({ where });
+    const records = ownedRecords(faulty as unknown as typeof db, { userId: a });
+    // Check PostgreSQL's check_violation rather than Prisma's generic wrapper.
+    await expect(records.capture("NOTE", key, body)).rejects.toThrow(/23514/);
+    expect(await db.source.count({ where })).toBe(before);
+    await expect(alice.capture("NOTE", key, body)).resolves.toMatchObject({ text: body.text.trim() });
+  });
+
+  it("rolls back a failed resource detail and its reservation", async () => {
+    const faulty = db.$extends({ query: { learningResource: { create({ args, query }) {
+      args.data.kind = "NOTE";
+      return query(args);
+    } } } });
+    const key = randomUUID();
+    const where = { ownerId: a };
+    const before = await db.source.count({ where });
+    const records = ownedRecords(faulty as unknown as typeof db, { userId: a });
+    await expect(records.capture("RESOURCE", key, resource)).rejects.toThrow(/23514/);
+    expect(await db.source.count({ where })).toBe(before);
+    await expect(alice.capture("RESOURCE", key, resource)).resolves.toMatchObject({ status: "SAVED" });
+  });
+
+  it("enforces signed sessions, origin, validation and indistinguishable HTTP misses", async () => {
+    const origin = "https://identity.example.test";
+    const ctx = await auth.$context;
+    const headers = new Headers({ origin, "content-type": "application/json" });
+    const request = (method: string, input?: unknown) => new Request(origin + "/api/resources", {
+      method, headers, body: JSON.stringify(input),
+    });
+    const patch = (id: string) => PATCH(request("PATCH", { status: "STUDIED" }), { params: Promise.resolve({ id }) });
+    vi.mocked(identityRuntime).mockReturnValue({ origin, db, auth });
+    vi.mocked(nextHeaders).mockResolvedValue(headers as Awaited<ReturnType<typeof nextHeaders>>);
+    for (const response of [await resources.GET(request("GET")), await notes.GET(request("GET")),
+      await resources.POST(request("POST", resource)), await notes.POST(request("POST", body)), await patch(resourceB)]) {
+      expect(response.status).toBe(401);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    }
+    const session = await ctx.internalAdapter.createSession(a);
+    try {
+      const value = session.token + "." + await makeSignature(session.token, ctx.secret);
+      headers.set("cookie", ctx.authCookies.sessionToken.name + "=" + encodeURIComponent(value));
+      const foreign = await patch(resourceB);
+      const missing = await patch(randomUUID());
+      expect([foreign.status, missing.status]).toEqual([404, 404]);
+      expect(await foreign.text()).toEqual(await missing.text());
+      expect((await notes.POST(request("POST", body))).status).toBe(400);
+      headers.set("Idempotency-Key", randomUUID());
+      const saved = await notes.POST(request("POST", body));
+      expect(saved.status).toBe(201);
+      expect(await saved.json()).not.toHaveProperty("ownerId");
+      expect((await notes.POST(request("POST", { text: "changed" }))).status).toBe(409);
+      expect((await notes.GET(request("GET"))).status).toBe(200);
+      headers.set("Idempotency-Key", randomUUID());
+      const result = await resources.POST(request("POST", resource));
+      expect(result.status).toBe(201);
+      expect((await patch((await result.json()).id)).status).toBe(200);
+      headers.set("origin", "https://other.example.test");
+      expect((await resources.POST(request("POST", resource))).status).toBe(403);
+    } finally {
+      await ctx.internalAdapter.deleteSession(session.token);
+    }
   });
 });
 
