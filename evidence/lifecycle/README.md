@@ -1,5 +1,11 @@
 # Codex Evidence Pack · lifecycle index
 
+January 1, 2027 · Build, Test, Review and Document · [3B.2A workspace shell](../sessions/2027-01-01-workspace-shell.md). Local build and component navigation checked. Live OAuth and owner review pending.
+
+January 1, 2027 · Build, Test, Review and Document · [3B.2B Learning dashboard](../sessions/2027-01-01-learning-dashboard.md). R5 and D10, 80 unit passes and isolated browser checks. Live account verification and review pending.
+
+January 1, 2027 · Build, Test, Review and Document · [3B.2C capture and Overview](../sessions/2027-01-01-capture-workspace.md). R3–R5. Browser checks used temporary fixtures. Live verification and review pending.
+
 Link only completed work as evidence. A planned check does not count as a result. One session can support several stages if it identifies the actual work for each.
 
 [Pack plan](../../docs/evidence-pack-plan.md) · [Manifest](../SHA256SUMS). Dates below are in December 2026.

@@ -6,7 +6,7 @@ DevPulse will help developers turn GitHub activity, intentionally saved learning
 
 > The hard work should remain yours. The overhead around that hard work should not.
 
-**Status** — The [approved architecture](docs/architecture/architecture.md) has a private data model and server-side identity foundation under review. The workspace preview filters synthetic activity. Live sign-in, repository access, publication, AI and deployment remain gated.
+**Status** — The [workspace shell](DESIGN.md) checks the server session before showing Overview, Learning, Work Notes or Developer Profile. Without authentication configuration it shows a sign-in availability message. The [capture API](docs/private-capture.md) is separate from these initial views. Live sign-in remains unverified.
 
 ## Local development
 

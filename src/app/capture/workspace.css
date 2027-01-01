@@ -1,0 +1,54 @@
+.quick, .capture header, .capture footer, .activity header, .activity nav {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+}
+.quick { margin-top: 24px; flex-wrap: wrap; justify-content: start; }
+.quick button, .activity button { color: var(--blue); font-weight: bold; justify-content: center; padding: 0 16px; }
+.quick .primary { width: auto; margin: 0; color: white; }
+.quick .outline-action { background: white; border: 1px solid var(--blue); }
+.quick .outline-action:hover, .activity button:hover { background: var(--soft); }
+.receipt:not(:empty) { margin-top: 16px; font-weight: bold; }
+.activity { padding: 0 28px; overflow-wrap: anywhere; }
+.activity section, .activity > ul > li, .activity > p, .activity > div { padding: 18px 0; }
+.activity section + section, .activity > ul > li + li, .activity nav { border-top: 1px solid var(--border); }
+.activity p, .activity header a { font-size: 14px; }
+.activity p { margin: 4px 0 0; }
+.activity a { font-weight: bold; color: var(--blue); }
+.activity header a { flex: none; }
+.activity a:hover { text-decoration: underline; }
+.activity li a { gap: 6px; width: fit-content; max-width: 100%; color: var(--ink); min-height: 44px; }
+.activity li a span { color: var(--blue); }
+.activity li a + p { margin-top: -6px; }
+.activity nav { padding: 12px 0; justify-content: center; }
+.activity button:disabled { opacity: .55; cursor: default; }
+.note-body { white-space: pre-wrap; }
+.overview .note-body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 10px; }
+.capture {
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px, 100%); height: 100dvh;
+  max-height: none; max-width: none; background: white; color: var(--ink);
+}
+.capture::backdrop { background: #14213b59; }
+body:has(.capture[open]) { overflow: hidden; }
+.capture form { display: flex; flex-direction: column; min-height: 100%; padding: 24px 28px; }
+.capture header button { width: 44px; font-size: 28px; }
+.capture h2 { font-size: 24px; }
+.capture fieldset { flex: 1; min-width: 0; padding-bottom: 24px; }
+.capture p { font-size: 14px; }
+.capture label, .capture details { display: block; margin-top: 20px; font-weight: bold; }
+.capture label span { font-weight: normal; color: var(--muted); }
+.capture input, .capture textarea, .capture select {
+  display: block; width: 100%; min-height: 44px; font: inherit; font-weight: normal; margin-top: 6px;
+  border: 1px solid #a7b6cc; border-radius: 8px; padding: 10px 12px; resize: vertical;
+}
+.capture summary { display: list-item; padding: 10px 0; }
+.capture footer { border-top: 1px solid var(--border); padding-top: 16px; justify-content: end; }
+.capture footer button { padding: 10px 16px; }
+.capture [role=alert] { margin-bottom: 16px; }
+@media (max-width: 560px) {
+  .quick > button { flex: 1 1 100%; }
+  .activity { padding: 0 16px; }
+  .activity header { flex-wrap: wrap; gap: 0 8px; }
+  .activity nav { gap: 6px; }
+  .activity button { padding-inline: 6px; }
+  .capture form { padding: 16px 20px; }
+  .capture h2 { font-size: 22px; }
+}

@@ -1,10 +1,83 @@
 @import "tailwindcss";
 
-body {
-  background: #f8f9fc;
-  color: #17233b;
-  font-family: Arial, Helvetica, sans-serif;
+:root {
+  --canvas: #f6f8fc;
+  --ink: #14213b;
+  --muted: #506079;
+  --blue: #2053ce;
+  --soft: #eaf1ff;
+  --border: #dce3ee;
 }
-
-button { cursor: pointer; }
-button:focus-visible { outline: 3px solid #e67c22; outline-offset: 4px; }
+body { background: var(--canvas); color: var(--ink); font: 16px/1.5 Arial, Helvetica, sans-serif; }
+h1, h2, .brand { font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+h1 { font-size: clamp(28px, 4vw, 40px); }
+h2 { font-size: 20px; letter-spacing: -.02em; }
+p { color: var(--muted); margin-top: 8px; }
+svg { flex: none; }
+a, button, summary, .brand, .privacy { display: flex; align-items: center; gap: 12px; }
+a, button, summary { cursor: pointer; min-height: 44px; border-radius: 8px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.skip { position: absolute; left: 12px; top: -120px; padding: 12px; background: white; z-index: 3; }
+.skip:focus { top: 12px; }
+.brand { font-size: 26px; gap: 10px; }
+.shell { display: grid; grid-template-columns: 248px 1fr; }
+aside { position: sticky; top: 0; background: white; border-right: 1px solid var(--border); height: 100dvh; display: flex; flex-direction: column; padding: 28px 16px 16px; overflow: auto; }
+aside .brand { margin: 0 12px 36px; }
+.links { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.links > div { border-top: 1px solid var(--border); padding-top: 12px; }
+nav a, .logout { padding: 12px 14px; margin-bottom: 4px; width: 100%; }
+nav a:hover, .logout:hover, summary:hover { background: var(--canvas); }
+nav a[aria-current] { color: var(--blue); background: var(--soft); font-weight: bold; }
+details { display: none; }
+#content { margin: 0 auto; width: 100%; max-width: 988px; padding: 64px clamp(32px, 5vw, 64px); }
+#content > h1 + p { font-size: 18px; }
+.paper { background: white; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 2px 4px #14213b04; }
+#content .paper { margin-top: 32px; }
+.directory li + li { border-top: 1px solid var(--border); }
+.directory a { padding: 26px 32px; gap: 24px; border-radius: 11px; }
+.directory a:hover { background: #f5f8ff; color: var(--blue); }
+.directory p { margin-top: 4px; }
+.directory a > svg:first-child, .empty > svg { color: var(--blue); width: 34px; height: 34px; }
+.directory a > svg:last-child { margin-left: auto; }
+.privacy { font-size: 14px; gap: 8px; margin-top: 24px; }
+.privacy svg { width: 18px; }
+.empty, .gate { text-align: center; }
+.empty { padding: 52px 24px 40px; }
+.empty > svg { margin: 0 auto 20px; }
+.empty p, .gate p { max-width: 42ch; margin-inline: auto; }
+.empty a { color: var(--blue); font-weight: bold; width: fit-content; margin: 12px auto 0; gap: 6px; }
+.empty a:hover { text-decoration: underline; }
+.gate { display: grid; min-height: 100dvh; place-items: center; padding: 20px; }
+.gate section { width: min(100%, 480px); padding: 40px 36px; }
+.gate .brand { justify-content: center; margin-bottom: 32px; }
+.gate h1 { font-size: 28px; }
+.gate p { margin-top: 14px; }
+.primary { justify-content: center; margin: 24px auto 0; padding: 12px 28px; font-weight: bold; background: var(--blue); color: white; width: fit-content; }
+.primary:hover { background: #173f9e; }
+button.primary { width: min(100%, 304px); }
+button:disabled { cursor: wait; }
+[role=alert] { color: #982626; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  a, button { transition: background-color 140ms, color 140ms; }
+}
+@media (max-width: 759px) {
+  .shell { display: block; }
+  aside { height: auto; max-height: 100dvh; border: 0; border-bottom: 1px solid var(--border); padding: 10px 16px; z-index: 1; }
+  aside .brand { margin: 6px 4px; font-size: 22px; }
+  .brand svg { width: 32px; height: 32px; }
+  aside > .links, summary::-webkit-details-marker { display: none; }
+  details { display: block; }
+  summary { position: absolute; top: 10px; right: 14px; width: 44px; justify-content: center; list-style: none; }
+  details .links { padding-top: 16px; gap: 8px; }
+  #content { padding: 32px 20px; }
+  #content .paper { margin-top: 24px; }
+  #content > h1 + p { font-size: 16px; }
+  h2 { font-size: 18px; }
+  .directory a { gap: 12px; padding: 20px 14px; }
+  .directory a > svg:first-child { width: 24px; align-self: flex-start; height: 24px; }
+  .directory p { font-size: 14px; }
+  .empty { padding: 32px 20px 20px; }
+  .gate section { padding: 32px 20px; }
+  .gate h1 { font-size: 24px; }
+  .primary { padding-inline: 12px; }
+}

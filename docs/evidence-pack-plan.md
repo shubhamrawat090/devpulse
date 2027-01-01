@@ -2,6 +2,10 @@
 
 ## Submission checklist
 
+January 1, 2027 · [3B.2C capture and Overview](../evidence/sessions/2027-01-01-capture-workspace.md) covers explicit resource and note capture with synthetic browser evidence.
+
+January 1, 2027 · [3B.2B Learning dashboard](../evidence/sessions/2027-01-01-learning-dashboard.md) includes local checks and synthetic browser screenshots. Keep live authentication and persistence verification separate.
+
 GeeksforGeeks One-Month Challenge, intended submission January 26, 2027. Source is the owner-supplied form requirements in the [checkpoint](../evidence/sessions/2026-12-31-evidence-foundation.md). The live form and supported extensions still need verification.
 
 - Owner enters name, email, Codex account email and confirmed workshop attendance date directly on the form. Keep these private.
@@ -10,6 +14,8 @@ GeeksforGeeks One-Month Challenge, intended submission January 26, 2027. Source 
 - Provide a live project URL or runnable release link with [setup and reproduction steps](../README.md). Pending. Repository visibility alone cannot close Ship.
 
 ## Proposed reading order
+
+After private capture, include the [workspace shell review](../evidence/sessions/2027-01-01-workspace-shell.md). Distinguish component screenshots from the running application gate.
 
 Use the [eight-stage tracker](../evidence/lifecycle/README.md) as the contents page. Include dated excerpts and commit-pinned links for each transition.
 
