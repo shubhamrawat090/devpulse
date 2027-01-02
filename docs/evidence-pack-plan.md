@@ -2,7 +2,7 @@
 
 ## Submission checklist
 
-Include the [3C.0C.4 schema record](../evidence/sessions/2027-01-02-execution-schema.md) and [migration tests](../tests/execution/schema.mjs). Attach the actual Foundation run before reporting PostgreSQL compatibility.
+Include the [3C.0C.4 schema record](../evidence/sessions/2027-01-02-execution-schema.md) and [migration tests](../tests/execution/schema.mjs) alongside the CI result below.
 
 Include the [3C.0C.3 PostgreSQL schema proposal](architecture/postgres-execution-store-design.md) and [review record](../evidence/sessions/2027-01-02-postgres-execution-design.md) as design evidence. Keep future migration and race-test results separate.
 
@@ -32,6 +32,8 @@ GeeksforGeeks One-Month Challenge, intended submission January 26, 2027. Source 
 - Provide a live project URL or runnable release link with [setup and reproduction steps](../README.md). Pending. Repository visibility alone cannot close Ship.
 
 ## Proposed reading order
+
+For January 2, read the local 3C.0C.4 checks first, then [Foundation run 53303816447](https://github.com/shubhamrawat090/devpulse/actions/runs/53303816447), where both disposable PostgreSQL steps passed. Finish with the [3C.0C.5 readiness assessment and owner-supplied ChatGPT review](../evidence/reviews/2027-01-02-guarded-admission-leasing-readiness.md). The two slices remain proposed work pending policy agreement and implementation approval.
 
 After private capture, include the [workspace shell review](../evidence/sessions/2027-01-01-workspace-shell.md). Distinguish component screenshots from the running application gate.
 

@@ -8,6 +8,8 @@ DevPulse will help developers turn GitHub activity, intentionally saved learning
 
 **Status** — The PRD and architecture are approved. DevPulse includes GitHub authentication foundations, an authenticated [workspace](DESIGN.md), PostgreSQL-backed [private resource and work-note capture](docs/private-capture.md), a Learning dashboard and Overview feeds. The synthetic PostgreSQL execution harness passed disposable GitHub Actions validation. An isolated Cloudflare Workflows experiment has passed local checks. Live GitHub authorization, hosted execution, production synchronization and complete ₹0 operating feasibility remain unverified. Hosted AI remains disabled.
 
+3C.0C.4 schema and migration validation passed in [disposable PostgreSQL CI](https://github.com/shubhamrawat090/devpulse/actions/runs/53303816447). The [3C.0C.5 readiness review](evidence/reviews/2027-01-02-guarded-admission-leasing-readiness.md) is complete. Guarded PostgreSQL admission and leasing await approval and implementation. Hosted execution and live synchronization remain unverified.
+
 ## Local development
 
 Use Node 26 (also configured in CI), npm 11 and PostgreSQL 17. From the repository root, install the locked dependencies and generate the Prisma client. The preview can run without a database.
