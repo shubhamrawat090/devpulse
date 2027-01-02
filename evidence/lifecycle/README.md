@@ -1,6 +1,10 @@
 # Codex Evidence Pack · lifecycle index
 
-**3C.0B.2A — Test and Automate.** [CI isolation](../sessions/2027-01-02-cloudflare-ci.md) separates application and experiment tests after the checkpoint failure. Local suites passed 87/87 and 7/7. Revised CI verification is pending.
+**3C.0B.3 — Account readiness · January 2, 2027.** The owner confirmed Workers Free, no payment method and no Workers Paid subscription. [Reported screenshot observations](../reviews/2027-01-02-cloudflare-hosted-readiness.md#account-readiness) showed no projects, 0 of 100,000 daily requests used and no visible billable activity. Recurring ₹0 feasibility and trial authorization remain open.
+
+**3C.0B.3 — Review.** [Hosted trial readiness](../reviews/2027-01-02-cloudflare-hosted-readiness.md) records Free Observability allowances, spending-limit exclusions, EU boundaries and permissions by operation. Both [baseline CI jobs](https://github.com/shubhamrawat090/devpulse/actions/runs/53292120025) passed after the local concurrency fix. The proposed duplicate check covers sequential replay only. Hosted execution remains untested and requires separate approval.
+
+**3C.0B.2A — Test and Automate.** [CI isolation](../sessions/2027-01-02-cloudflare-ci.md) separates application and experiment tests after the checkpoint failure. Local suites passed 87/87 and 7/7 at that checkpoint. CI later exposed a simulator race, addressed in `115208c`.
 
 **3C.0A — Build, Test and Automate.** The synthetic execution harness passed three local guard tests and ten PostgreSQL recovery scenarios in [Foundation run 53258399323](https://github.com/shubhamrawat090/devpulse/actions/runs/53258399323). Mandatory disposable-schema cleanup completed successfully. See the [session report](../sessions/2027-01-02-synthetic-execution.md).
 

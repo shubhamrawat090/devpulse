@@ -2,6 +2,8 @@
 
 ## Submission checklist
 
+Include the [3C.0B.3 readiness review](../evidence/reviews/2027-01-02-cloudflare-hosted-readiness.md) as planning evidence. Keep baseline CI separate from future hosted results.
+
 Preserve the [3C.0A synthetic execution session report](../evidence/sessions/2027-01-02-synthetic-execution.md), commit `e41d5db` and verified [Foundation run 53258399323](https://github.com/shubhamrawat090/devpulse/actions/runs/53258399323) as PostgreSQL recovery evidence. Preserve the [isolated Cloudflare experiment](../experiments/3c0b-cloudflare-workflows/README.md), [local test report](../experiments/3c0b-cloudflare-workflows/test-report.md) and [private trial runbook](../experiments/3c0b-cloudflare-workflows/hosted-trial-runbook.md) as infrastructure feasibility evidence. Record any future authorized hosted trial separately.
 
 January 1, 2027 · [3B.2C capture and Overview](../evidence/sessions/2027-01-01-capture-workspace.md) covers explicit resource and note capture with synthetic browser evidence.
