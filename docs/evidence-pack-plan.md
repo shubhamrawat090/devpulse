@@ -2,6 +2,20 @@
 
 ## Submission checklist
 
+Include the [3C.0C.4 schema record](../evidence/sessions/2027-01-02-execution-schema.md) and [migration tests](../tests/execution/schema.mjs). Attach the actual Foundation run before reporting PostgreSQL compatibility.
+
+Include the [3C.0C.3 PostgreSQL schema proposal](architecture/postgres-execution-store-design.md) and [review record](../evidence/sessions/2027-01-02-postgres-execution-design.md) as design evidence. Keep future migration and race-test results separate.
+
+Include [3C.0C.2 synthetic results](../evidence/sessions/2027-01-02-synthetic-driver.md) as local contract evidence. Keep database concurrency and hosted delivery evidence separate.
+
+Include the [3C.0C.1 design](architecture/durable-execution-design.md) and [session record](../evidence/sessions/2027-01-02-durable-execution-design.md) separately from historical harness results. No executor has been selected.
+
+Include the [3C.0B.6 owner decision](../evidence/reviews/2027-01-02-cloudflare-hosted-deferral.md) with the preceding reviews. Classify the Cloudflare experiment as local synthetic evidence only. Hosted execution was deferred.
+
+Include the [3C.0B.5 trigger permission review](../evidence/reviews/2027-01-02-cloudflare-trigger-permissions.md) as authorization research. It contains no live permission test.
+
+Include the [3C.0B.4 permissions and provisioning plan](../evidence/reviews/2027-01-02-cloudflare-provisioning-plan.md) as static review evidence. Record any future permission checks separately without credentials or account identifiers.
+
 Include the [3C.0B.3 readiness review](../evidence/reviews/2027-01-02-cloudflare-hosted-readiness.md) as planning evidence. Keep baseline CI separate from future hosted results.
 
 Preserve the [3C.0A synthetic execution session report](../evidence/sessions/2027-01-02-synthetic-execution.md), commit `e41d5db` and verified [Foundation run 53258399323](https://github.com/shubhamrawat090/devpulse/actions/runs/53258399323) as PostgreSQL recovery evidence. Preserve the [isolated Cloudflare experiment](../experiments/3c0b-cloudflare-workflows/README.md), [local test report](../experiments/3c0b-cloudflare-workflows/test-report.md) and [private trial runbook](../experiments/3c0b-cloudflare-workflows/hosted-trial-runbook.md) as infrastructure feasibility evidence. Record any future authorized hosted trial separately.

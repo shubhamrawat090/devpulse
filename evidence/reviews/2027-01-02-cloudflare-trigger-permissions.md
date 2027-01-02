@@ -1,0 +1,31 @@
+# 3C.0B.5 · Cloudflare Workflow trigger permission review
+
+January 2, 2027 · Codex engineering review at `143edd4100d072797935090522c6a41cffa775b3`. Sources are the owner brief, installed Wrangler, repository and official links checked on this date. Model, effort and token counters — Not available in source records. [R1–R2 and R10](../../docs/PRD.md) · [AD02, AD07 and AD08](../../docs/decision-log.md). Supplements the [provisioning plan](2027-01-02-cloudflare-provisioning-plan.md).
+
+**Decision recommendation — hold hosted dispatch.** No documented external trigger-only credential for `devpulse-3c0b-synthetic` was found. If that boundary is mandatory, stay local. No permission or infrastructure change is approved here.
+
+## Verified authorization boundary
+
+- Both [single creation](https://developers.cloudflare.com/api/workflows/instances/methods/create/) and [batch creation](https://developers.cloudflare.com/api/workflows/instances/batch/methods/create/) list exactly two alternatives, Workers Scripts Write or Workers Admin. The Workflow name in the request selects the target. It does not constrain the credential to that target. Reject Admin and batch dispatch for this trial.
+- [Account-owned token policies](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) support Workflows and specified Workers. No documented specified-Workflow scope or per-method restriction was found for Scripts Write. [Individual Workers Editor](https://developers.cloudflare.com/workers/authorization/) can deploy an existing Worker and is listed for [definition management](https://developers.cloudflare.com/api/workflows/methods/update/). Neither it nor the [scoped metadata reader](https://developers.cloudflare.com/api/workflows/instances/methods/get/) is listed for instance creation. Scripts Write also permits definition changes. Misuse could alter execution logic and consume shared quotas across the account.
+- [Wrangler trigger](https://developers.cloudflare.com/workers/wrangler/commands/workflows/) was inspected in the installed [4.177.0 package](../../experiments/3c0b-cloudflare-workflows/package.json), `wrangler-dist/cli.js:219878–219940`. The hosted handler POSTs instance_id and params to `/accounts/{account_id}/workflows/{name}/instances`. Its local branch calls the simulator. No alternative hosted permission path exists in this command. Switching HTTP clients, fixing the name in a script or using a dashboard action without documented narrower authority cannot establish isolation.
+
+## Alternatives and trade-offs
+
+| Option | Assessment |
+|---|---|
+| Local simulator only | Safest now. No hosted grant or spend. Cannot establish hosted durability. |
+| Owner-operated single REST or Wrangler dispatch | Least broad documented direct option is Scripts Write in the isolated account. Operational controls reduce duration and exposure, but a stolen credential can perform other writes. Conditional only. |
+| Private [Workflow binding](https://developers.cloudflare.com/workflows/build/trigger-workflows/) | Trusted deployed code can call the named binding directly without holding a management token. A fixed method could enforce allowed IDs, numeric modes and a bounded request budget. This limits a caller only if it cannot redeploy the code or change bindings. The existing [Worker](../../experiments/3c0b-cloudflare-workflows/worker.mts) returns 404 and has no approved private start entry. |
+| Private [service binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) to a restricted dispatcher | Worker-to-Worker RPC needs no public URL or additional binding fee. It still needs an authorized upstream caller, deployment controls and workflow quota. No such caller exists here. Adding a dispatcher alone cannot start a trial from an operator terminal. Defer pending separate design, abuse controls and ₹0 review. |
+| Schedule, queue or event source | Supported trigger patterns introduce unattended execution or another dependency, risk extra starts and change the manual replay experiment. Reject. |
+| [Access service token](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/) or proxy holding Scripts Write | Access authenticates to a protected application, not the instance management API. A gateway would need private ingress, policy and audit controls. Storing the broad credential there retains its compromise risk. No public endpoint, new gateway or standing credential for this trial. |
+
+## Owner decision and conditional controls
+
+1. Decide whether to require named-only authority. If yes, defer until Cloudflare documents that capability or separately review a trusted private caller. Do not infer permissions from dashboard labels or test undocumented grants.
+2. If accepting broader risk, separately approve credential issuance and the [bounded trial](2027-01-02-cloudflare-hosted-readiness.md). Keep the credential with the owner. Use a dashboard-managed account-owned custom policy limited to DevPulse Experiments, Workers Scripts Write only, shortest practical custom expiry and stable source-IP allowlist where feasible. Confirm the exact grant is available before proceeding. No Admin fallback, personal global key, CI secret, repository file or shared operator credential.
+3. Require verified private deployment, exact remote EU jurisdiction, isolated Free plan and [quota headroom](https://developers.cloudflare.com/workflows/reference/pricing/) first. Preserve ₹0 recurring cost. Separate deployment and scoped observation from dispatch. Allow three synthetic starts and one sequential replay only. This budget is procedural, not enforced by the token. No simultaneous starts or private data.
+4. Stop on denial, unexpected permission, usage, billing change, exposure or uncertain acceptance. Inspect only the original ID with the reader. Revoke writer immediately after the last dispatch or on any stop and confirm revocation. Revocation does not cancel accepted work. Keep only sanitized outcomes. Account-specific permission availability, end-to-end behavior and costs remain unverified.
+
+No authentication, credential creation, provisioning, deployment, billing changes or hosted execution occurred.

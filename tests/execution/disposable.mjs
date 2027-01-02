@@ -17,12 +17,47 @@ export async function transaction(db, work) {
     await db.query("COMMIT");
     return value;
   } catch (error) {
-    await db.query("ROLLBACK");
+    try {
+      await db.query("ROLLBACK");
+    } catch (rollback) {
+      throw new AggregateError([error, rollback], "Transaction and rollback both failed");
+    }
     throw error;
   }
 }
 
 const namespace = "SELECT oid FROM pg_namespace WHERE nspname = 'dp_synthetic_3c0a'";
+
+// Snapshot object identities before handing either client to the test. Include
+// implicit indexes and row types, plus non-table objects bound to the schema.
+async function inventory(db, oid) {
+  const { rows: [row] } = await db.query(`
+    SELECT n.nspowner = current_user::regrole AS owned,
+      NOT EXISTS (SELECT 1 FROM pg_class WHERE relnamespace=n.oid
+        AND relowner<>n.nspowner) AS relations_owned,
+      NOT EXISTS (SELECT 1 FROM pg_class WHERE relnamespace=n.oid
+        AND relkind NOT IN ('r','i')) AS expected_kinds,
+      ARRAY(SELECT relname::text FROM pg_class WHERE relnamespace=n.oid
+        AND relkind='r' AND relowner=n.nspowner ORDER BY relname)
+        = ARRAY['connection','effect','job']::text[] AS expected_tables,
+      ARRAY(SELECT object_id FROM (
+        SELECT 'relation:' || oid || ':' || relname || ':' || relowner AS object_id
+          FROM pg_class WHERE relnamespace=n.oid
+        UNION ALL SELECT 'type:' || oid FROM pg_type WHERE typnamespace=n.oid
+        UNION ALL SELECT 'constraint:' || oid FROM pg_constraint WHERE connamespace=n.oid
+        UNION ALL SELECT 'trigger:' || t.oid FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+          WHERE c.relnamespace=n.oid
+        UNION ALL SELECT classid::text || ':' || objid FROM pg_depend
+          WHERE refclassid='pg_namespace'::regclass AND refobjid=n.oid
+      ) objects ORDER BY object_id) AS objects
+    FROM pg_namespace n WHERE n.oid=$1 AND n.nspname='dp_synthetic_3c0a'
+  `, [oid]);
+  if (!row?.owned) throw new Error("Synthetic schema missing or owner changed");
+  if (!row.relations_owned) throw new Error("Synthetic relation owner differs from schema owner");
+  if (!row.expected_kinds) throw new Error("Unexpected synthetic relation type, expected ordinary tables and indexes only");
+  if (!row.expected_tables) throw new Error("Expected exactly the ordinary tables connection, effect and job");
+  return row.objects;
+}
 
 async function setup(db) {
   return transaction(db, async () => {
@@ -53,13 +88,20 @@ async function setup(db) {
         FOREIGN KEY (owner,job) REFERENCES dp_synthetic_3c0a.job
       )
     `);
-    return (await db.query(namespace)).rows[0].oid;
+    const oid = (await db.query(namespace)).rows[0].oid;
+    return { oid, objects: await inventory(db, oid) };
   });
 }
 
-async function cleanup(db, oid) {
+async function cleanup(db, { oid, objects }) {
   await transaction(db, async () => {
+    await db.query("SET LOCAL search_path TO pg_catalog");
     if ((await db.query(namespace)).rows[0]?.oid !== oid) throw new Error("Namespace changed");
+    await db.query(`LOCK TABLE ONLY dp_synthetic_3c0a.connection, ONLY dp_synthetic_3c0a.job,
+      ONLY dp_synthetic_3c0a.effect IN ACCESS EXCLUSIVE MODE`);
+    const current = await inventory(db, oid);
+    if (current.length !== objects.length || current.some((id, i) => id !== objects[i]))
+      throw new Error("Synthetic schema contents changed");
     await db.query(`
       DROP TABLE dp_synthetic_3c0a.effect;
       DROP TABLE dp_synthetic_3c0a.job;
@@ -73,7 +115,8 @@ async function cleanup(db, oid) {
 export async function disposable(run) {
   if (!allowed(process.env)) throw new Error("Disposable CI guard missing");
   const clients = [];
-  let disconnected = false;
+  let connectionError;
+  const failures = [];
   try {
     for (let i = 0; i < 2; i++) {
       const db = new Client({
@@ -81,7 +124,7 @@ export async function disposable(run) {
         connectionTimeoutMillis: 5000, statement_timeout: 5000,
         options: "-c search_path=pg_catalog -c lock_timeout=3000 -c idle_in_transaction_session_timeout=10000",
       });
-      db.on("error", () => { disconnected = true; });
+      db.on("error", error => { connectionError ??= error; });
       clients.push(db);
       await db.connect();
       const result = await db.query(`
@@ -91,14 +134,20 @@ export async function disposable(run) {
       `);
       if (result.rows[0]?.cluster !== process.env.DEVPULSE_CLUSTER) throw new Error("Wrong cluster");
     }
-    const oid = await setup(clients[0]);
+    const snapshot = await setup(clients[0]);
     try {
       await run(...clients);
-    } finally {
-      await cleanup(clients[1], oid);
+    } catch (error) {
+      failures.push(error);
     }
-    if (disconnected) throw new Error("Connection lost");
+    await cleanup(clients[1], snapshot);
+  } catch (error) {
+    failures.push(error);
   } finally {
-    await Promise.all(clients.map(db => db.end()));
+    const results = await Promise.allSettled(clients.map(async db => db.end()));
+    for (const result of results) if (result.status === "rejected") failures.push(result.reason);
   }
+  if (connectionError) failures.push(new Error("PostgreSQL client connection lost", { cause: connectionError }));
+  if (failures.length === 1) throw failures[0];
+  if (failures.length) throw new AggregateError(failures, "Multiple disposable harness failures");
 }

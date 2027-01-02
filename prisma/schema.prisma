@@ -59,6 +59,9 @@ model Account {
   createdAt             DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
 
+  syncConnection SyncConnection?
+
+  @@unique([userId, id, accountId], map: "account_sync_identity_key")
   @@unique([providerId, accountId])
   @@unique([userId, providerId])
 }
@@ -268,4 +271,171 @@ model EvidenceLink {
 
   @@id([ownerId, revisionId, claimId, sourceId])
   @@index([ownerId, revisionId, sourceId])
+}
+
+// Synthetic execution only. SQL owns the partial indexes, checks and deferred pointer timing.
+model SyncConnection {
+  ownerId           String          @map("owner_id")
+  connectionId      String          @map("connection_id") @db.Uuid
+  accountRowId      String          @unique @map("account_row_id")
+  githubSubject     String          @map("github_subject")
+  authGeneration    BigInt          @default(1) @map("auth_generation")
+  authState         String          @map("auth_state")
+  lastFullSuccessAt DateTime?       @map("last_full_success_at") @db.Timestamptz(3)
+  lastSuccessScope  Bytes?          @map("last_success_scope")
+  account           Account         @relation(fields: [ownerId, accountRowId, githubSubject], references: [userId, id, accountId], onDelete: Restrict, onUpdate: Restrict, map: "sync_connection_account_fk")
+  selections        SyncSelection[]
+  jobs              SyncJob[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId])
+  @@unique([ownerId, accountRowId, githubSubject], map: "sync_connection_identity_key")
+  @@map("sync_connection")
+}
+
+model SyncSelection {
+  ownerId         String         @map("owner_id")
+  connectionId    String         @map("connection_id") @db.Uuid
+  selectionId     String         @map("selection_id") @db.Uuid
+  repositoryRef   String         @map("repository_ref")
+  installationRef String         @map("installation_ref")
+  selected        Boolean        @default(false)
+  grantState      String         @map("grant_state")
+  verifiedAt      DateTime?      @map("verified_at") @db.Timestamptz(3)
+  connection      SyncConnection @relation(fields: [ownerId, connectionId], references: [ownerId, connectionId], onDelete: Restrict, onUpdate: Restrict, map: "sync_selection_connection_fk")
+  units           SyncUnit[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId, selectionId])
+  @@unique([ownerId, connectionId, repositoryRef, installationRef], map: "sync_selection_binding_key")
+  @@map("sync_selection")
+}
+
+model SyncJob {
+  ownerId            String         @map("owner_id")
+  connectionId       String         @map("connection_id") @db.Uuid
+  jobId              String         @map("job_id") @db.Uuid
+  requestKey         String         @map("request_key") @db.Uuid
+  fingerprint        Bytes
+  scopeHash          Bytes          @map("scope_hash")
+  admittedGeneration BigInt         @map("admitted_generation")
+  generation         BigInt
+  kind               String
+  windowStart        DateTime       @map("window_start") @db.Timestamptz(3)
+  windowEnd          DateTime       @map("window_end") @db.Timestamptz(3)
+  state              String
+  activeUnitId       String         @map("active_unit_id") @db.Uuid
+  dispatchId         String         @map("dispatch_id") @db.Uuid
+  revision           BigInt         @default(0)
+  fence              BigInt         @default(0)
+  holder             String?        @db.Uuid
+  expiresAt          DateTime?      @map("expires_at") @db.Timestamptz(3)
+  failures           Int            @default(0)
+  recoveryRound      Int            @default(0) @map("recovery_round")
+  noProgressExpiries Int            @default(0) @map("no_progress_expiries")
+  retryFloor         DateTime?      @map("retry_floor") @db.Timestamptz(3)
+  roundDeadline      DateTime       @map("round_deadline") @db.Timestamptz(3)
+  errorCode          String?        @map("error_code")
+  connection         SyncConnection @relation(fields: [ownerId, connectionId], references: [ownerId, connectionId], onDelete: Restrict, onUpdate: Restrict, map: "sync_job_connection_fk")
+  units              SyncUnit[]     @relation("JobUnits")
+  dispatches         SyncDispatch[] @relation("JobDispatches")
+  activeUnit         SyncUnit       @relation("ActiveUnit", fields: [ownerId, connectionId, jobId, activeUnitId], references: [ownerId, connectionId, jobId, unitId], onDelete: NoAction, onUpdate: Restrict, map: "sync_job_active_unit_fk")
+  dispatch           SyncDispatch   @relation("CurrentDispatch", fields: [ownerId, connectionId, jobId, dispatchId], references: [ownerId, connectionId, jobId, dispatchId], onDelete: NoAction, onUpdate: Restrict, map: "sync_job_dispatch_fk")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId, jobId])
+  @@unique([ownerId, connectionId, requestKey], map: "sync_job_request_key")
+  @@map("sync_job")
+}
+
+model SyncUnit {
+  ownerId           String         @map("owner_id")
+  connectionId      String         @map("connection_id") @db.Uuid
+  jobId             String         @map("job_id") @db.Uuid
+  unitId            String         @map("unit_id") @db.Uuid
+  selectionId       String         @map("selection_id") @db.Uuid
+  activityKind      String         @map("activity_kind")
+  partitionKey      String         @map("partition_key")
+  ordinal           Int
+  required          Boolean        @default(true)
+  checkpointVersion Int            @default(1) @map("checkpoint_version") @db.SmallInt
+  revision          BigInt         @default(0)
+  nextPage          BigInt         @default(0) @map("next_page")
+  nextCursor        String?        @map("next_cursor")
+  safeThrough       DateTime?      @map("safe_through") @db.Timestamptz(3)
+  done              Boolean        @default(false)
+  job               SyncJob        @relation("JobUnits", fields: [ownerId, connectionId, jobId], references: [ownerId, connectionId, jobId], onDelete: Restrict, onUpdate: Restrict, map: "sync_unit_job_fk")
+  activeFor         SyncJob[]      @relation("ActiveUnit")
+  selection         SyncSelection  @relation(fields: [ownerId, connectionId, selectionId], references: [ownerId, connectionId, selectionId], onDelete: Restrict, onUpdate: Restrict, map: "sync_unit_selection_fk")
+  effects           SyncEffect[]
+  coverage          SyncCoverage[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId, jobId, unitId])
+  @@unique([ownerId, connectionId, jobId, selectionId, activityKind, partitionKey], map: "sync_unit_partition_key")
+  @@unique([ownerId, connectionId, jobId, ordinal], map: "sync_unit_ordinal_key")
+  @@index([ownerId, connectionId, selectionId], map: "sync_unit_selection_idx")
+  @@map("sync_unit")
+}
+
+model SyncDispatch {
+  ownerId       String    @map("owner_id")
+  connectionId  String    @map("connection_id") @db.Uuid
+  jobId         String    @map("job_id") @db.Uuid
+  dispatchId    String    @unique @map("dispatch_id") @db.Uuid
+  sequenceNo    BigInt    @map("sequence_no")
+  state         String
+  dueAt         DateTime  @map("due_at") @db.Timestamptz(3)
+  nextAttemptAt DateTime  @map("next_attempt_at") @db.Timestamptz(3)
+  acceptedAt    DateTime? @map("accepted_at") @db.Timestamptz(3)
+  relayHolder   String?   @map("relay_holder") @db.Uuid
+  relayUntil    DateTime? @map("relay_until") @db.Timestamptz(3)
+  relayVersion  BigInt    @default(0) @map("relay_version")
+  sends         Int       @default(0)
+  job           SyncJob   @relation("JobDispatches", fields: [ownerId, connectionId, jobId], references: [ownerId, connectionId, jobId], onDelete: Restrict, onUpdate: Restrict, map: "sync_dispatch_job_fk")
+  currentFor    SyncJob[] @relation("CurrentDispatch")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId, jobId, dispatchId])
+  @@unique([ownerId, connectionId, jobId, sequenceNo], map: "sync_dispatch_sequence_key")
+  @@map("sync_dispatch")
+}
+
+model SyncEffect {
+  ownerId        String   @map("owner_id")
+  connectionId   String   @map("connection_id") @db.Uuid
+  jobId          String   @map("job_id") @db.Uuid
+  unitId         String   @map("unit_id") @db.Uuid
+  effectKey      String   @map("effect_key")
+  pageRevision   BigInt   @map("page_revision")
+  ordinal        Int
+  syntheticValue Int      @map("synthetic_value")
+  unit           SyncUnit @relation(fields: [ownerId, connectionId, jobId, unitId], references: [ownerId, connectionId, jobId, unitId], onDelete: Restrict, onUpdate: Restrict, map: "sync_effect_unit_fk")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId, jobId, unitId, effectKey])
+  @@unique([ownerId, connectionId, jobId, unitId, ordinal], map: "sync_effect_ordinal_key")
+  @@map("sync_effect")
+}
+
+model SyncCoverage {
+  ownerId        String   @map("owner_id")
+  connectionId   String   @map("connection_id") @db.Uuid
+  jobId          String   @map("job_id") @db.Uuid
+  unitId         String   @map("unit_id") @db.Uuid
+  fromAt         DateTime @map("from_at") @db.Timestamptz(3)
+  untilAt        DateTime @map("until_at") @db.Timestamptz(3)
+  provenRevision BigInt   @map("proven_revision")
+  unit           SyncUnit @relation(fields: [ownerId, connectionId, jobId, unitId], references: [ownerId, connectionId, jobId, unitId], onDelete: Restrict, onUpdate: Restrict, map: "sync_coverage_unit_fk")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([ownerId, connectionId, jobId, unitId, fromAt, untilAt])
+  @@map("sync_coverage")
 }

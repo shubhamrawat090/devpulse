@@ -16,8 +16,13 @@ test("requires every CI marker", () => {
 });
 
 test("refuses ambient database configuration", () => {
-  for (const name of ["DATABASE_URL", "DIRECT_URL", "PGHOST", "PGSERVICE", "PGOPTIONS"])
-    assert.equal(allowed({ ...fixture, [name]: "invalid" }), false);
+  for (const name of ["DATABASE_URL", "DIRECT_URL", "PGHOST", "PGSERVICE", "PGOPTIONS",
+    "PGPASSWORD", "PGDATABASE", "PGUSER", "PGPORT"]) {
+    for (const key of [name, name.toLowerCase()]) {
+      assert.equal(allowed({ ...fixture, [key]: "invalid" }), false, key);
+      assert.equal(allowed({ ...fixture, [key]: "" }), false, key);
+    }
+  }
 });
 
 test("refuses self-hosted runners and malformed service identifiers", () => {

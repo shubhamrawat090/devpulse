@@ -1,5 +1,19 @@
 # Codex Evidence Pack · lifecycle index
 
+**3C.0C.4 — Build and Test · January 2, 2027.** [Additive schema and migration checks](../sessions/2027-01-02-execution-schema.md) passed local Prisma and static validation. Disposable PostgreSQL installation, upgrade, catalog and erasure tests await CI.
+
+**3C.0C.3 — Design and Review · January 2, 2027.** [PostgreSQL execution store review](../sessions/2027-01-02-postgres-execution-design.md) maps schema constraints, lock order, migration risks and disposable test gates. No database work performed.
+
+**3C.0C.2 — Build and Test · January 2, 2027.** [Execution contracts and synthetic driver](../sessions/2027-01-02-synthetic-driver.md) passed 24 in-memory cases within 111 local tests. Typecheck and lint passed. No database or hosted validation.
+
+**3C.0C.1 — Design · January 2, 2027.** [Durable execution session](../sessions/2027-01-02-durable-execution-design.md) maps ten recovery scenarios to a proposed PostgreSQL design. Implementation and acceptance tests remain pending.
+
+**3C.0B.6 — Owner decision · January 2, 2027.** [Hosted execution deferred](../reviews/2027-01-02-cloudflare-hosted-deferral.md). Retain local synthetic simulation only. No account-wide write grant or hosted action is authorized. Earlier planning entries describe the state before this decision.
+
+**3C.0B.5 — Review · January 2, 2027.** [Trigger permission review](../reviews/2027-01-02-cloudflare-trigger-permissions.md) found no documented named-only external trigger grant. The owner resolved the scope question in 3C.0B.6.
+
+**3C.0B.4 — Plan and Review · January 2, 2027.** [Permissions and provisioning](../reviews/2027-01-02-cloudflare-provisioning-plan.md) separates owner bootstrap, scoped deployment, observation and account-level dispatch. No hosted actions authorized or performed.
+
 **3C.0B.3 — Account readiness · January 2, 2027.** The owner confirmed Workers Free, no payment method and no Workers Paid subscription. [Reported screenshot observations](../reviews/2027-01-02-cloudflare-hosted-readiness.md#account-readiness) showed no projects, 0 of 100,000 daily requests used and no visible billable activity. Recurring ₹0 feasibility and trial authorization remain open.
 
 **3C.0B.3 — Review.** [Hosted trial readiness](../reviews/2027-01-02-cloudflare-hosted-readiness.md) records Free Observability allowances, spending-limit exclusions, EU boundaries and permissions by operation. Both [baseline CI jobs](https://github.com/shubhamrawat090/devpulse/actions/runs/53292120025) passed after the local concurrency fix. The proposed duplicate check covers sequential replay only. Hosted execution remains untested and requires separate approval.

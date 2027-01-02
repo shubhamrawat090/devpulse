@@ -76,6 +76,10 @@ The approved directions above govern these options. Specific tools, vendors and 
 | Generation | Evaluate how to enforce quotas and validate both on-demand and batch Gemini requests. | Assess latency, privacy and structured output quality for both modes. |
 | Verification | Evaluate Vitest, Playwright and GitHub Actions for unit, browser and CI checks. | Manual checks help judge visual quality but provide limited regression coverage. Verify extension testing feasibility. |
 
+### 3C.0B.6 · Owner security decision · January 2, 2027
+
+The [owner deferred hosted Cloudflare execution](../evidence/reviews/2027-01-02-cloudflare-hosted-deferral.md). Keep the experiment local and synthetic only. Do not issue account-wide Workers Scripts Write, authenticate with Cloudflare, provision, deploy or trigger hosted resources. Private Workflow bindings remain an unapproved design option. No production provider was selected. AD02 and AD07 still require durable background execution and ₹0 recurring owner cost.
+
 ## New entry template
 
 - ID, title, date/time with zone if known, author and source
