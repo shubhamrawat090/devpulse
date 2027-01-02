@@ -68,6 +68,18 @@ test("rejects free-form IDs, arbitrary input, browser origins and unsupported me
   assert.equal((await call("synthetic-normal-4", "DELETE")).code, 405);
 });
 
+test("cold concurrent burst has one creator and a stable completed result", async () => {
+  const id = "synthetic-normal-6";
+  const replies = await Promise.all(Array.from({ length: 8 }, () => call(id, "POST")));
+  assert.ok(replies.every(r => r.id === id));
+  assert.equal(replies.filter(r => r.code === 202 && r.disposition === "created").length, 1);
+  assert.equal(replies.filter(r => r.code === 200 && r.disposition === "existing").length, 7);
+  const done = await terminal(id);
+  assert.equal(done.status, "complete");
+  assert.equal(done.output.value, 40);
+  assert.deepEqual(await call(id, "POST"), { ...done, disposition: "existing" });
+});
+
 test("closed start connection, deliberate wait, duplicate during and after execution", async () => {
   const id = "synthetic-normal-1";
   const start = Date.now();

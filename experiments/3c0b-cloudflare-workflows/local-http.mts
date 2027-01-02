@@ -10,6 +10,10 @@ function identified(error: unknown, code: string) {
   return error instanceof Error && error.message.includes("(" + code + ")");
 }
 
+// Miniflare checks existence separately from creation. Share only the pending
+// dispatch in this local isolate, never a request-bound instance or response.
+const starting = new Map<string, Promise<void>>();
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -25,9 +29,20 @@ export default {
     const failures = mode === "normal" ? 0 : mode === "retry" ? 1 : SyntheticWorkflow.retryLimit + 1;
     const start = request.method === "POST";
     if (start) {
+      const pending = starting.get(id);
       try {
-        await env.SPIKE.create({ id, params: { failures } });
-        return reply({ id, disposition: "created" }, 202);
+        if (pending) {
+          await pending;
+        } else {
+          const dispatch = env.SPIKE.create({ id, params: { failures } }).then(() => {});
+          starting.set(id, dispatch);
+          try {
+            await dispatch;
+            return reply({ id, disposition: "created" }, 202);
+          } finally {
+            starting.delete(id);
+          }
+        }
       } catch (error) {
         if (!identified(error, "instance.already_exists")) {
           return reply({ id, error: "Creation unconfirmed. Check this ID before retrying." }, 503);
