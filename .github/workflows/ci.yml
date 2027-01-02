@@ -48,3 +48,22 @@ jobs:
           DEVPULSE_CLUSTER=$(docker exec "$SERVICE_CONTAINER" psql -XAt -U postgres -d postgres -c 'SELECT system_identifier FROM pg_control_system()')
           node --test tests/execution/guard.mjs tests/execution/contract.mjs
       - run: npm run build
+
+  cloudflare-experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/3c0b-cloudflare-workflows
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: experiments/3c0b-cloudflare-workflows/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck

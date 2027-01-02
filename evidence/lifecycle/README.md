@@ -1,5 +1,7 @@
 # Codex Evidence Pack · lifecycle index
 
+**3C.0B.2A — Test and Automate.** [CI isolation](../sessions/2027-01-02-cloudflare-ci.md) separates application and experiment tests after the checkpoint failure. Local suites passed 87/87 and 7/7. Revised CI verification is pending.
+
 **3C.0A — Build, Test and Automate.** The synthetic execution harness passed three local guard tests and ten PostgreSQL recovery scenarios in [Foundation run 53258399323](https://github.com/shubhamrawat090/devpulse/actions/runs/53258399323). Mandatory disposable-schema cleanup completed successfully. See the [session report](../sessions/2027-01-02-synthetic-execution.md).
 
 **3C.0B.2A — Prototype, Build and Test.** The isolated Cloudflare Workflows experiment passed seven local tests, TypeScript validation and an unauthenticated Wrangler dry-run. EU jurisdiction is configured for synthetic testing. Hosted verification remains pending separate authorization. See the [experiment report](../../experiments/3c0b-cloudflare-workflows/test-report.md).
