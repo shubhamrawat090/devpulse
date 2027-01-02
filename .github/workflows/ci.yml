@@ -38,4 +38,13 @@ jobs:
           npm run db:migrate
           npm run db:check
           npm run test:db
+      - name: Verify synthetic execution on disposable PostgreSQL
+        env:
+          DEVPULSE_SYNTHETIC: disposable-actions-postgres17
+          SERVICE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          export DEVPULSE_CLUSTER
+          DEVPULSE_CLUSTER=$(docker exec "$SERVICE_CONTAINER" psql -XAt -U postgres -d postgres -c 'SELECT system_identifier FROM pg_control_system()')
+          node --test tests/execution/guard.mjs tests/execution/contract.mjs
       - run: npm run build
