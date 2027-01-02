@@ -10,6 +10,8 @@ DevPulse will help developers turn GitHub activity, intentionally saved learning
 
 3C.0C.4 schema and migration validation passed in [disposable PostgreSQL CI](https://github.com/shubhamrawat090/devpulse/actions/runs/53303816447). The [3C.0C.5 readiness review](evidence/reviews/2027-01-02-guarded-admission-leasing-readiness.md) is complete. Guarded PostgreSQL admission and leasing await approval and implementation. Hosted execution and live synchronization remain unverified.
 
+**January 26, 2027 MVP target.** The [delivery contract](docs/2027-01-02-mvp-delivery-contract.md) requires GitHub and Codeforces imports, explicit LeetCode and GeeksforGeeks activity confirmation, and Chrome extension capture of resources and personal notes. These are delivery requirements, with acceptance still pending.
+
 ## Local development
 
 Use Node 26 (also configured in CI), npm 11 and PostgreSQL 17. From the repository root, install the locked dependencies and generate the Prisma client. The preview can run without a database.

@@ -1,6 +1,6 @@
 # One-month roadmap
 
-Indicative sequencing only. Plan backwards from submission on January 26, 2027. Recheck owner capacity at each gate. The [PRD](PRD.md) defines scope.
+January 26, 2027 is the mandatory submission date. The [dated delivery contract](2027-01-02-mvp-delivery-contract.md) adds mandatory LeetCode, GeeksforGeeks and Codeforces activity to the [PRD](PRD.md) baseline alongside GitHub and Chrome capture. It supersedes the earlier LeetCode and Codeforces deferrals for this target. Review formal scope alignment with the owner and mentor. Recheck owner capacity at each gate.
 
 ## Implementation readiness
 
@@ -48,10 +48,10 @@ The original target for the first implementation slice was January 3, 2027. Veri
 
 | Window | Outcome after approvals | Exit evidence |
 |---|---|---|
-| Jan 3–5 | Connect one account, verify browser-independent 90-day hybrid import and manual incremental sync and display a private timeline with a short note (R1–R3, R10). | Demonstrate retry, deduplication and account isolation. |
-| Jan 6–12 | Save resources from Chrome and manage their status alongside engineering context (R4–R5). | Demonstrate all three types, incomplete metadata and explicit status changes. |
-| Jan 13–19 | Draft manually with hosted AI disabled, inspect, correct and approve a story, preview its visual report and verify a first public link (R6–R9). | Show invalid evidence rejection and a reader comprehension check. |
-| Jan 20–25 | Publish approved content, verify privacy, polish visuals and rehearse restoration and prepare the release (R9–R10). | Check the public version during sync, editing, approval, republication and withdrawal. Include automated suite, review findings, release instructions and evidence audit. |
+| Jan 3–5 | Reconcile scope and approve admission policies before coding. | Demonstrate synthetic replay and ownership races. |
+| Jan 6–12 | Verify leasing and recovery, then integrate all five inputs. | Reload both API imports, both confirmed practice records and Chrome resources and notes with distinct provenance. |
+| Jan 13–19 | Review evidence, draft manually, approve privately and publish separately. Freeze features January 19. | Verify reader comprehension, isolation, withdrawal and deletion. |
+| Jan 20–25 | Resolve blockers and rehearse submission. | Rerun regressions, verify restore, audit evidence and obtain release sign-off. |
 
 **January 26, 2027** — Submit the verified release and genuine evidence. Record incomplete requirements honestly. Hosted AI remains disabled until separately cleared.
 
