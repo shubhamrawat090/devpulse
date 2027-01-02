@@ -6,7 +6,7 @@ DevPulse will help developers turn GitHub activity, intentionally saved learning
 
 > The hard work should remain yours. The overhead around that hard work should not.
 
-**Status** — The [workspace shell](DESIGN.md) checks the server session before showing Overview, Learning, Work Notes or Developer Profile. Without authentication configuration it shows a sign-in availability message. The [capture API](docs/private-capture.md) is separate from these initial views. Live sign-in remains unverified.
+**Status** — The PRD and architecture are approved. DevPulse includes GitHub authentication foundations, an authenticated [workspace](DESIGN.md), PostgreSQL-backed [private resource and work-note capture](docs/private-capture.md), a Learning dashboard and Overview feeds. The synthetic PostgreSQL execution harness passed disposable GitHub Actions validation. An isolated Cloudflare Workflows experiment has passed local checks. Live GitHub authorization, hosted execution, production synchronization and complete ₹0 operating feasibility remain unverified. Hosted AI remains disabled.
 
 ## Local development
 

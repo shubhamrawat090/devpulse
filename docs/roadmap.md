@@ -42,7 +42,9 @@ The [BYOK research](research/byok-security-research.md) identifies the following
 
 ## Conditional milestones
 
-Target January 3, 2027 for the first implementation slice. Verify PostgreSQL connectivity and performance, demonstrate browser-independent import recovery and test account isolation before real private imports. Confirm hosting eligibility and complete ₹0 feasibility before deployment. D24 remains proposed and unapproved. Advance when the relevant [acceptance checks](PRD.md) pass. Dates are conditional targets. Protect the manual capture-to-publication journey, security checks and recovery rehearsal before optional infrastructure.
+**Implementation progress — January 2027.** Milestones 3A and 3B established identity, private persistence, capture APIs and the authenticated workspace. Milestone 3C.0A passed synthetic recovery checks on disposable PostgreSQL 17 in GitHub Actions. Milestone 3C.0B.2A prepared an isolated Cloudflare Workflows experiment with local validation and EU jurisdiction configured for synthetic testing only. Hosted execution requires separate authorization and verification. No production execution provider has been selected.
+
+The original target for the first implementation slice was January 3, 2027. Verify PostgreSQL connectivity and performance, demonstrate browser-independent import recovery and test account isolation before real private imports. Confirm hosting eligibility and complete ₹0 feasibility before deployment. D24 remains proposed and unapproved. Advance when the relevant [acceptance checks](PRD.md) pass. Dates are conditional targets. Protect the manual capture-to-publication journey, security checks and recovery rehearsal before optional infrastructure.
 
 | Window | Outcome after approvals | Exit evidence |
 |---|---|---|

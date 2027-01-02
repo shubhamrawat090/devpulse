@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "devpulse-3c0b-synthetic-spike",
+  "main": "worker.mts",
+  "compatibility_date": "2027-01-02",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "workflows": [
+    {
+      "binding": "SPIKE",
+      "jurisdiction": "eu",
+      "class_name": "SyntheticWorkflow",
+      "name": "devpulse-3c0b-synthetic"
+    }
+  ]
+}

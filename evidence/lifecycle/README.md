@@ -1,5 +1,9 @@
 # Codex Evidence Pack · lifecycle index
 
+**3C.0A — Build, Test and Automate.** The synthetic execution harness passed three local guard tests and ten PostgreSQL recovery scenarios in [Foundation run 53258399323](https://github.com/shubhamrawat090/devpulse/actions/runs/53258399323). Mandatory disposable-schema cleanup completed successfully. See the [session report](../sessions/2027-01-02-synthetic-execution.md).
+
+**3C.0B.2A — Prototype, Build and Test.** The isolated Cloudflare Workflows experiment passed seven local tests, TypeScript validation and an unauthenticated Wrangler dry-run. EU jurisdiction is configured for synthetic testing. Hosted verification remains pending separate authorization. See the [experiment report](../../experiments/3c0b-cloudflare-workflows/test-report.md).
+
 January 1, 2027 · Build, Test, Review and Document · [3B.2A workspace shell](../sessions/2027-01-01-workspace-shell.md). Local build and component navigation checked. Live OAuth and owner review pending.
 
 January 1, 2027 · Build, Test, Review and Document · [3B.2B Learning dashboard](../sessions/2027-01-01-learning-dashboard.md). R5 and D10, 80 unit passes and isolated browser checks. Live account verification and review pending.
